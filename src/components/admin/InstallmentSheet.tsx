@@ -14,11 +14,11 @@ const URDU = "[font-family:'Noto_Nastaliq_Urdu','Jameel_Noori_Nastaleeq',serif] 
 // +923339221258 → 0333 9221258
 const PHONE = BUSINESS.telephone.replace(/^\+92(\d{3})(\d+)$/, "0$1 $2");
 
-function Row({ en, ur, value, strong }: { en: string; ur: string; value: string; strong?: boolean }) {
+function Row({ en, ur, value }: { en: string; ur: string; value: string }) {
   return (
     <tr className="border-b border-gray-300">
       <th scope="row" className="py-0.5 text-left font-medium text-gray-700 w-[37%]">{en}</th>
-      <td dir="auto" className={`py-0.5 text-center text-black [font-family:Inter,'Noto_Nastaliq_Urdu',sans-serif] ${strong ? "font-bold text-base" : "font-semibold"}`}>
+      <td dir="auto" className="py-0.5 text-center font-semibold text-black [font-family:Inter,'Noto_Nastaliq_Urdu',sans-serif]">
         {value}
       </td>
       <td dir="rtl" lang="ur" className={`py-0.5 text-right text-gray-700 w-[37%] text-xs ${URDU}`}>{ur}</td>
@@ -37,7 +37,8 @@ function Head({ en, ur }: { en: string; ur: string }) {
 
 /**
  * The buyer's one-page A4 plan sheet. Only visible when printing (or saving as
- * PDF). It shows both prices but must never show the profit % or amount.
+ * PDF). It shows the cash price and each plan's installment price, but must
+ * never show the profit % or amount.
  */
 export default function InstallmentSheet({ house, quote }: { house: HouseDetails; quote: Quote }) {
   const date = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
@@ -70,13 +71,11 @@ export default function InstallmentSheet({ house, quote }: { house: HouseDetails
           {house.size && <Row en="Size (marla)" ur="رقبہ (مرلہ)" value={house.size} />}
           {house.buyer && <Row en="Buyer" ur="خریدار" value={house.buyer} />}
           <Row en="Cash price" ur="نقد قیمت" value={formatPkr(quote.cashPrice)} />
-          <Row en="Installment price" ur="قسطوں پر کل قیمت" value={formatPkr(quote.installmentPrice)} strong />
           <Row
             en={`Down payment (${quote.downPct}% of cash price)`}
             ur={`ڈاؤن پیمنٹ (نقد قیمت کا ${quote.downPct} فیصد)`}
             value={formatPkr(quote.downPayment)}
           />
-          <Row en="Left to pay in installments" ur="قسطوں میں باقی رقم" value={formatPkr(quote.leftToPay)} />
         </tbody>
       </table>
 
@@ -87,7 +86,7 @@ export default function InstallmentSheet({ house, quote }: { house: HouseDetails
             <Head en="Payments" ur="کل قسطیں" />
             <Head en="Monthly" ur="ماہانہ قسط" />
             <Head en="Last payment" ur="آخری قسط" />
-            <Head en="Total price" ur="کل قیمت" />
+            <Head en="Installment price" ur="قسطوں پر کل قیمت" />
           </tr>
         </thead>
         <tbody>
@@ -100,16 +99,16 @@ export default function InstallmentSheet({ house, quote }: { house: HouseDetails
               <td className="border border-gray-400 px-2 py-1.5">{plan.months}</td>
               <td className="border border-gray-400 px-2 py-1.5 text-base font-bold whitespace-nowrap">{formatPkr(plan.monthly)}</td>
               <td className="border border-gray-400 px-2 py-1.5 whitespace-nowrap">{formatPkr(plan.lastPayment)}</td>
-              <td className="border border-gray-400 px-2 py-1.5 whitespace-nowrap">{formatPkr(quote.installmentPrice)}</td>
+              <td className="border border-gray-400 px-2 py-1.5 whitespace-nowrap">{formatPkr(plan.installmentPrice)}</td>
             </tr>
           ))}
         </tbody>
       </table>
 
       <footer className="mt-6 text-xs text-gray-700">
-        <p>The total price includes the down payment. Final terms are those in the signed agreement.</p>
+        <p>The installment price includes the down payment. Final terms are those in the signed agreement.</p>
         <p dir="rtl" lang="ur" className={`mt-1 ${URDU}`}>
-          کل قیمت میں ڈاؤن پیمنٹ شامل ہے۔ حتمی شرائط وہی ہوں گی جو دستخط شدہ معاہدے میں درج ہوں گی۔
+          قسطوں پر کل قیمت میں ڈاؤن پیمنٹ شامل ہے۔ حتمی شرائط وہی ہوں گی جو دستخط شدہ معاہدے میں درج ہوں گی۔
         </p>
       </footer>
     </div>

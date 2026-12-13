@@ -2,6 +2,9 @@
 
 Date: 2026-12-13 · Status: approved, built 2026-12-13
 
+Changed 2026-12-13: each plan length has its own profit % (was one profit for
+all plans), because other builders charge far less for short plans.
+
 ## Purpose
 
 Al-Madina plans to sell DHA houses on installments. Staff need to enter a house
@@ -16,21 +19,22 @@ without doing any sums, and the numbers always add up to the total exactly.
 | Topic | Decision |
 |---|---|
 | Where | New page in the admin dashboard, behind the existing login |
-| Profit | % of the full cash price. Buttons for 30% and 35%, or any typed %. Default 35% |
+| Profit | % of the full cash price, set separately for each plan. Starts at 12% (1 year), 20% (2 years), 35% (3 years). Any % can be typed; the 3 year plan also has 30% and 35% buttons |
 | Down payment | % of the cash price. Buttons for 25% and 50%, or any typed %. Default 25% |
 | Plan length | 1, 2 and 3 years, always shown together |
 | Payments | Monthly only: 12, 24 or 36 |
 | Output | On screen, plus a one-page A4 sheet in English and Urdu, printed or saved as PDF by the browser |
-| Prices on the sheet | Cash price and installment price are both shown. Profit % and profit amount are not |
+| Prices on the sheet | The cash price and each plan's installment price are shown. Profit % and profit amount are not |
 | Storage | None. Nothing is saved, no database changes |
 
-Profit depends only on the cash price and the chosen %. It does not change with
-the down payment or plan length. To reward a 50% down payment, staff choose a
-lower profit %.
+Profit depends on the cash price and the plan's own %. It does not change with
+the down payment. To reward a 50% down payment, staff type lower profit
+percentages.
 
 ## Calculation
 
-All amounts are whole rupees.
+All amounts are whole rupees. Everything except the down payment is worked out
+separately for each plan.
 
     profit           = round(cash price x profit %)
     down payment     = round(cash price x down payment %)
@@ -58,12 +62,13 @@ field shows a message in Urdu, and printing is disabled.
 
 ### Worked example (also the main test)
 
-Cash price 3 crore, profit 35%, installment price 4.05 crore.
+Cash price 3 crore.
 
-| Down payment | Left to pay | 12 months | 24 months | 36 months |
+| Plan | Profit | Installment price | Monthly, 25% down | Monthly, 50% down |
 |---|---|---|---|---|
-| 25% = 75,00,000 | 3,30,00,000 | 27,50,000 | 13,75,000 | 9,17,000 (last 9,05,000) |
-| 50% = 1,50,00,000 | 2,55,00,000 | 21,25,000 | 10,63,000 (last 10,51,000) | 7,09,000 (last 6,85,000) |
+| 1 year | 12% = 36,00,000 | 3,36,00,000 | 21,75,000 | 15,50,000 |
+| 2 years | 20% = 60,00,000 | 3,60,00,000 | 11,88,000 (last 11,76,000) | 8,75,000 |
+| 3 years | 35% = 1,05,00,000 | 4,05,00,000 | 9,17,000 (last 9,05,000) | 7,09,000 (last 6,85,000) |
 
 ## Staff screen
 
@@ -75,10 +80,11 @@ usable on a phone.
   marla, buyer name (optional).
 - Cash price: accepts commas and Urdu digits. Shows the amount in lakh/crore
   underneath while typing.
-- Down payment and profit: two quick buttons each, plus a box for another %.
-- Results update while typing: profit, installment price, down payment, amount
-  left, and three plan cards with the monthly amount, number of payments and the
-  last payment when it differs.
+- Down payment: two quick buttons plus a box for another %.
+- Profit: one box per plan, with two quick buttons on the 3 year plan.
+- Results update while typing: the down payment, and three plan cards with the
+  monthly amount, number of payments, last payment, amount left, installment
+  price and profit.
 - "Print / Save PDF" button.
 
 ## Buyer sheet
@@ -88,9 +94,9 @@ One A4 page, English and Urdu labels together:
 - Al-Madina logo, name, phone, address, and today's date
 - House name or plot, location, size, and buyer name if entered (empty fields
   are left out)
-- Cash price, installment price, down payment (amount and %), amount left
+- Cash price and down payment (amount and %)
 - Table of the three plans: length, number of payments, monthly amount, last
-  payment, total
+  payment, installment price
 - A short line in both languages: the final terms are those in the signed
   agreement
 

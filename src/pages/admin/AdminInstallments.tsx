@@ -13,13 +13,23 @@ import {
 import "@/styles/urdu-font.css";
 
 const DOWN_OPTIONS = [25, 50];
-const PROFIT_OPTIONS = [30, 35];
 
+// One profit % per plan length: what the box starts with, plus quick buttons.
+const PROFITS = [
+  { field: "profitPct1", label: "1 سال", start: "12", options: [] },
+  { field: "profitPct2", label: "2 سال", start: "20", options: [] },
+  { field: "profitPct3", label: "3 سال", start: "35", options: [30, 35] },
+] as const;
+type ProfitField = (typeof PROFITS)[number]["field"];
+
+const PROFIT_ERROR = "منافع 0 سے 100 فیصد کے درمیان ہونا چاہیے۔";
 const ERRORS = {
-  cashPrice: "نقد قیمت ہندسوں میں لکھیں، کم از کم 1 لاکھ روپے۔",
-  downPct:   "ڈاؤن پیمنٹ 1 سے 90 فیصد کے درمیان ہونی چاہیے۔",
-  profitPct: "منافع 0 سے 100 فیصد کے درمیان ہونا چاہیے۔",
-  name:      "پرنٹ کرنے کے لیے نام یا پلاٹ نمبر درج کریں۔",
+  cashPrice:  "نقد قیمت ہندسوں میں لکھیں، کم از کم 1 لاکھ روپے۔",
+  downPct:    "ڈاؤن پیمنٹ 1 سے 90 فیصد کے درمیان ہونی چاہیے۔",
+  profitPct1: PROFIT_ERROR,
+  profitPct2: PROFIT_ERROR,
+  profitPct3: PROFIT_ERROR,
+  name:       "پرنٹ کرنے کے لیے نام یا پلاٹ نمبر درج کریں۔",
 };
 
 const inputClass =
@@ -35,11 +45,11 @@ function Field({ id, label, error, children }: { id: string; label: string; erro
   );
 }
 
-/** Two quick buttons plus a box for any other percentage. */
+/** Quick buttons (if any) plus a box for any other percentage. */
 function PercentField({ id, label, options, value, onChange, error }: {
   id: string;
   label: string;
-  options: number[];
+  options: readonly number[];
   value: string;
   onChange: (value: string) => void;
   error?: string;
@@ -95,13 +105,17 @@ export default function AdminInstallments() {
   const [house, setHouse] = useState<HouseDetails>({ name: "", location: "", size: "", buyer: "" });
   const [cashPrice, setCashPrice] = useState("");
   const [downPct, setDownPct] = useState(String(DOWN_OPTIONS[0]));
-  const [profitPct, setProfitPct] = useState(String(PROFIT_OPTIONS[1]));
+  const [profits, setProfits] = useState(
+    () => Object.fromEntries(PROFITS.map((p) => [p.field, p.start])) as Record<ProfitField, string>,
+  );
   const [nameMissing, setNameMissing] = useState(false);
 
   const input = {
     cashPrice: parseNumber(cashPrice),
     downPct: parseNumber(downPct),
-    profitPct: parseNumber(profitPct),
+    profitPct1: parseNumber(profits.profitPct1),
+    profitPct2: parseNumber(profits.profitPct2),
+    profitPct3: parseNumber(profits.profitPct3),
   };
   const invalid = findInvalid(input);
   const quote = invalid.length ? null : calculateQuote(input);
@@ -231,71 +245,74 @@ export default function AdminInstallments() {
                     </p>
                   )}
                 </Field>
-                <div className="grid sm:grid-cols-2 gap-5">
-                  <PercentField
-                    id="down-pct"
-                    label="ڈاؤن پیمنٹ (نقد قیمت کا فیصد)"
-                    options={DOWN_OPTIONS}
-                    value={downPct}
-                    onChange={setDownPct}
-                    error={errorFor("downPct")}
-                  />
-                  <PercentField
-                    id="profit-pct"
-                    label="منافع (نقد قیمت کا فیصد)"
-                    options={PROFIT_OPTIONS}
-                    value={profitPct}
-                    onChange={setProfitPct}
-                    error={errorFor("profitPct")}
-                  />
-                </div>
+                <PercentField
+                  id="down-pct"
+                  label="ڈاؤن پیمنٹ (نقد قیمت کا فیصد)"
+                  options={DOWN_OPTIONS}
+                  value={downPct}
+                  onChange={setDownPct}
+                  error={errorFor("downPct")}
+                />
+                {quote && (
+                  <p className="text-sm text-primary">
+                    <Amount value={quote.downPayment} /> ({formatWords(quote.downPayment)})
+                  </p>
+                )}
+                <fieldset>
+                  <legend className="flex items-center gap-2 text-white/70 text-sm">
+                    ہر پلان کا منافع (نقد قیمت کا فیصد)
+                    <EyeOff className="w-3.5 h-3.5 text-white/40" aria-hidden="true" />
+                  </legend>
+                  <div className="grid sm:grid-cols-2 lg:grid-cols-[1fr_1fr_2fr] gap-5">
+                    {PROFITS.map(({ field, label, options }) => (
+                      <PercentField
+                        key={field}
+                        id={field}
+                        label={label}
+                        options={options}
+                        value={profits[field]}
+                        onChange={(value) => setProfits((p) => ({ ...p, [field]: value }))}
+                        error={errorFor(field)}
+                      />
+                    ))}
+                  </div>
+                </fieldset>
               </CardContent>
             </Card>
 
             {/* ── Result ── */}
             {quote ? (
-              <>
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                  {[
-                    { label: "منافع", value: quote.profit, staffOnly: true },
-                    { label: "قسطوں پر کل قیمت", value: quote.installmentPrice },
-                    { label: "ڈاؤن پیمنٹ", value: quote.downPayment },
-                    { label: "باقی رقم", value: quote.leftToPay },
-                  ].map(({ label, value, staffOnly }) => (
-                    <Card key={label} className="bg-white/5 border-white/10">
-                      <CardContent className="p-4">
-                        <p className="flex items-center gap-2 text-xs text-white/50">
-                          {label}
-                          {staffOnly && <EyeOff className="w-3.5 h-3.5" aria-hidden="true" />}
-                        </p>
-                        <p className="text-lg font-bold text-white">{formatWords(value)}</p>
-                        <Amount value={value} className="text-xs text-white/40" />
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
-
-                <div className="grid md:grid-cols-3 gap-4">
-                  {quote.plans.map((plan) => (
-                    <Card key={plan.years} className="bg-white/5 border-white/10">
-                      <CardContent className="p-5">
-                        <div className="flex items-center justify-between">
-                          <h3 className="font-bold text-white">{plan.years} سال</h3>
-                          <span className="text-xs text-white/40">{plan.months} قسطیں</span>
-                        </div>
-                        <p className="text-xs text-white/50">ماہانہ قسط</p>
-                        <p className="text-2xl font-bold text-primary">{formatWords(plan.monthly)}</p>
-                        <Amount value={plan.monthly} className="text-sm text-white/60" />
-                        {plan.lastPayment !== plan.monthly && (
-                          <p className="text-xs text-white/40">
-                            آخری قسط: <Amount value={plan.lastPayment} />
-                          </p>
-                        )}
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
-              </>
+              <div className="grid md:grid-cols-3 gap-4">
+                {quote.plans.map((plan) => (
+                  <Card key={plan.years} className="bg-white/5 border-white/10">
+                    <CardContent className="p-5">
+                      <div className="flex items-center justify-between">
+                        <h3 className="font-bold text-white">{plan.years} سال</h3>
+                        <span className="text-xs text-white/40">{plan.months} قسطیں</span>
+                      </div>
+                      <p className="text-xs text-white/50">ماہانہ قسط</p>
+                      <p className="text-2xl font-bold text-primary">{formatWords(plan.monthly)}</p>
+                      <Amount value={plan.monthly} className="text-sm text-white/60" />
+                      <dl className="mt-3 pt-2 border-t border-white/10 text-xs">
+                        {[
+                          { label: "آخری قسط", value: plan.lastPayment },
+                          { label: "باقی رقم", value: plan.leftToPay },
+                          { label: "قسطوں پر کل قیمت", value: plan.installmentPrice },
+                          { label: "منافع", value: plan.profit, staffOnly: true },
+                        ].map(({ label, value, staffOnly }) => (
+                          <div key={label} className="flex items-center justify-between gap-2">
+                            <dt className="flex items-center gap-2 text-white/50">
+                              {label}
+                              {staffOnly && <EyeOff className="w-3.5 h-3.5" aria-hidden="true" />}
+                            </dt>
+                            <dd><Amount value={value} className="text-white" /></dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
             ) : (
               <p className="text-center text-white/40 text-sm py-8">
                 {cashPrice.trim() ? "پلان دیکھنے کے لیے اوپر دی گئی غلطی درست کریں۔" : "پلان دیکھنے کے لیے نقد قیمت درج کریں۔"}

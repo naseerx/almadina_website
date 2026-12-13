@@ -1,19 +1,26 @@
 // Installment pricing for house sales. Pure functions, no React, so the rules
 // can be tested on their own (npm test).
 //
-// Profit and down payment are both a % of the cash price; profit does not
-// change with the down payment or the plan length. All amounts are whole rupees.
+// Profit and down payment are both a % of the cash price. Each plan length has
+// its own profit %; none of them changes with the down payment. All amounts are
+// whole rupees.
 
 export interface PlanInput {
   cashPrice: number | null;
   downPct: number | null;
-  profitPct: number | null;
+  /** Profit on the 1, 2 and 3 year plans. */
+  profitPct1: number | null;
+  profitPct2: number | null;
+  profitPct3: number | null;
 }
 
 export interface Plan {
   years: number;
   /** Number of payments, the last one included. */
   months: number;
+  profit: number;
+  installmentPrice: number;
+  leftToPay: number;
   monthly: number;
   lastPayment: number;
 }
@@ -21,20 +28,19 @@ export interface Plan {
 export interface Quote {
   cashPrice: number;
   downPct: number;
-  profit: number;
-  installmentPrice: number;
   downPayment: number;
-  leftToPay: number;
   plans: Plan[];
 }
 
-const PLAN_YEARS = [1, 2, 3];
 const ROUND_TO = 1000;
 
+const PROFIT_LIMITS = { min: 0, max: 100 };
 const LIMITS = {
   cashPrice: { min: 100_000, max: Number.MAX_SAFE_INTEGER / 1000 },
   downPct: { min: 1, max: 90 },
-  profitPct: { min: 0, max: 100 },
+  profitPct1: PROFIT_LIMITS,
+  profitPct2: PROFIT_LIMITS,
+  profitPct3: PROFIT_LIMITS,
 };
 
 /** Fields that are missing or outside the allowed range. */
@@ -45,8 +51,11 @@ export function findInvalid(input: PlanInput): (keyof PlanInput)[] {
   });
 }
 
-function buildPlan(years: number, leftToPay: number): Plan {
+function buildPlan(years: number, profitPct: number, cashPrice: number, downPayment: number): Plan {
   const months = years * 12;
+  const profit = Math.round((cashPrice * profitPct) / 100);
+  const installmentPrice = cashPrice + profit;
+  const leftToPay = installmentPrice - downPayment;
   const payment = (roundTo: number) => Math.ceil(leftToPay / months / roundTo) * roundTo;
 
   // Rounding each payment up leaves a smaller last one. On a tiny balance that
@@ -54,25 +63,22 @@ function buildPlan(years: number, leftToPay: number): Plan {
   let monthly = payment(ROUND_TO);
   if (leftToPay - monthly * (months - 1) <= 0) monthly = payment(1);
 
-  return { years, months, monthly, lastPayment: leftToPay - monthly * (months - 1) };
+  const lastPayment = leftToPay - monthly * (months - 1);
+  return { years, months, profit, installmentPrice, leftToPay, monthly, lastPayment };
 }
 
 /** Expects input that findInvalid() has passed. */
-export function calculateQuote({ cashPrice, downPct, profitPct }: PlanInput): Quote {
-  const price = Math.round(cashPrice);
-  const profit = Math.round((price * profitPct) / 100);
-  const downPayment = Math.round((price * downPct) / 100);
-  const installmentPrice = price + profit;
-  const leftToPay = installmentPrice - downPayment;
+export function calculateQuote(input: PlanInput): Quote {
+  const cashPrice = Math.round(input.cashPrice);
+  const downPayment = Math.round((cashPrice * input.downPct) / 100);
 
   return {
-    cashPrice: price,
-    downPct,
-    profit,
-    installmentPrice,
+    cashPrice,
+    downPct: input.downPct,
     downPayment,
-    leftToPay,
-    plans: PLAN_YEARS.map((years) => buildPlan(years, leftToPay)),
+    plans: [input.profitPct1, input.profitPct2, input.profitPct3].map((profitPct, i) =>
+      buildPlan(i + 1, profitPct, cashPrice, downPayment),
+    ),
   };
 }
 

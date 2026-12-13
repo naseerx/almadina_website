@@ -2,7 +2,8 @@ import { useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { Building2, Calculator, LayoutDashboard, LogOut, Menu, X } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
-import type { Lang } from "@/lib/installments";
+import { useAdminLang } from "@/hooks/useAdminLang";
+import LanguageSwitch from "@/components/admin/LanguageSwitch";
 
 const TEXT = {
   ur: {
@@ -13,7 +14,6 @@ const TEXT = {
     openMenu: "مینو کھولیں",
     closeMenu: "مینو بند کریں",
     logout: "لاگ آؤٹ",
-    language: "زبان",
   },
   en: {
     brand: "Al-Madina",
@@ -23,7 +23,6 @@ const TEXT = {
     openMenu: "Open menu",
     closeMenu: "Close menu",
     logout: "Log out",
-    language: "Language",
   },
 };
 
@@ -32,45 +31,14 @@ const LINKS = [
   { to: "/admin/installments", label: "installments", icon: Calculator },
 ] as const;
 
-interface AdminSidebarProps {
-  lang?: Lang;
-  /** Pass this once a page has English text; it makes the language switch appear. */
-  onLangChange?: (lang: Lang) => void;
-}
-
-function LanguageSwitch({ lang, onChange }: { lang: Lang; onChange: (lang: Lang) => void }) {
-  return (
-    <div
-      role="group"
-      aria-label={TEXT[lang].language}
-      dir="ltr"
-      className="flex rounded-lg border border-white/20 overflow-hidden"
-    >
-      {(["en", "ur"] as const).map((option) => (
-        <button
-          key={option}
-          type="button"
-          lang={option}
-          aria-pressed={lang === option}
-          onClick={() => onChange(option)}
-          className={`flex-1 h-9 px-3 flex items-center justify-center text-sm transition-colors ${
-            option === "ur" ? "[font-family:'Noto_Nastaliq_Urdu',serif]" : "font-sans"
-          } ${lang === option ? "bg-primary text-white font-semibold" : "text-white/60 hover:text-white hover:bg-white/5"}`}
-        >
-          {option === "ur" ? "اردو" : "English"}
-        </button>
-      ))}
-    </div>
-  );
-}
-
 /**
  * Fixed sidebar on desktop (md+), on the right in Urdu and on the left in
  * English; collapses into a hamburger-triggered
  * slide-in drawer on mobile, since there's no room for a 240px fixed rail
  * below the md breakpoint.
  */
-export default function AdminSidebar({ lang = "ur", onLangChange }: AdminSidebarProps) {
+export default function AdminSidebar() {
+  const { lang } = useAdminLang();
   const t = TEXT[lang];
   const navigate = useNavigate();
   const { signOut } = useAuth();
@@ -92,7 +60,7 @@ export default function AdminSidebar({ lang = "ur", onLangChange }: AdminSidebar
           <p className="text-sm font-bold text-white">{t.brand}</p>
         </div>
         <div className="flex items-center gap-2">
-          {onLangChange && <LanguageSwitch lang={lang} onChange={onLangChange} />}
+          <LanguageSwitch />
           <button
             onClick={() => setOpen(true)}
             className="p-2 text-white/70 hover:text-white transition-colors"
@@ -156,11 +124,9 @@ export default function AdminSidebar({ lang = "ur", onLangChange }: AdminSidebar
         </nav>
 
         <div className="px-3 py-4 border-t border-white/10 space-y-3">
-          {onLangChange && (
-            <div className="hidden md:block">
-              <LanguageSwitch lang={lang} onChange={onLangChange} />
-            </div>
-          )}
+          <div className="hidden md:block">
+            <LanguageSwitch />
+          </div>
           <button
             onClick={handleLogout}
             className="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-white/50 hover:text-white hover:bg-white/5 transition-colors text-sm"

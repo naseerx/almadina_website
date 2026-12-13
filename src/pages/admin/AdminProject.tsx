@@ -26,22 +26,110 @@ import {
   updateProject, deleteProject, regeneratePublicToken,
 } from "@/api/projects";
 import { createStage, renameStage, deleteStage, reorderStages } from "@/api/stages";
+import { useAdminLang } from "@/hooks/useAdminLang";
+import { COMMON, formatDate, savedTerm, showTerm } from "@/lib/adminText";
 import "@/styles/urdu-font.css";
+
+const UR = {
+  ...COMMON.ur,
+  notStarted: "شروع نہیں",
+  markedCompleted: "پروجیکٹ مکمل کر دیا گیا",
+  markedActive: "پروجیکٹ فعال کر دیا گیا",
+  detailsSaved: "پروجیکٹ کی تفصیلات محفوظ ہو گئیں",
+  detailsFailed: "تفصیلات محفوظ نہیں ہو سکیں",
+  linkRenewed: "نیا عوامی لنک بن گیا — پرانا لنک منسوخ ہو گیا",
+  linkRenewFailed: "لنک تجدید نہیں ہو سکا",
+  linkCopied: "لنک کاپی ہو گیا",
+  stageAdded: "مرحلہ شامل ہو گیا",
+  stageAddFailed: "مرحلہ شامل نہیں ہو سکا",
+  stageRenameFailed: "مرحلے کا نام محفوظ نہیں ہو سکا",
+  stageDeleted: "مرحلہ حذف کر دیا گیا",
+  stageDeleteFailed: "مرحلہ حذف نہیں ہو سکا",
+  orderFailed: "ترتیب محفوظ نہیں ہو سکی",
+  sharing: "کلائنٹ شیئرنگ",
+  sharingIntro: "اپنے کلائنٹ کے ساتھ پروجیکٹ کی پیشرفت شیئر کریں۔ کسی بھی وقت منسوخ کر سکتے ہیں۔",
+  linkActive: "عوامی لنک فعال ہے",
+  renewLink: "لنک تجدید کریں",
+  revokeLink: "منسوخ کریں",
+  actions: "پروجیکٹ اقدامات",
+  editDetails: "تفصیلات میں ترمیم",
+  markActive: "فعال کریں",
+  markCompleted: "مکمل کریں",
+  quickStats: "فوری اعداد و شمار",
+  totalMedia: "کل میڈیا",
+  stagesDone: "مکمل مراحل",
+  stagesLeft: "باقی مراحل",
+  overallProgress: "مجموعی پیشرفت",
+  progress: (done: number, total: number) => `${total} میں سے ${done} مراحل مکمل`,
+  mediaCount: (n: number) => `${n} میڈیا آئٹمز`,
+  addStage: "مرحلہ شامل کریں",
+  newStageName: "نیا مرحلہ کا نام...",
+  editTitle: "پروجیکٹ کی تفصیلات میں ترمیم",
+  type: "قسم",
+  save: "محفوظ کریں",
+  deleteStageTitle: "مرحلہ حذف کریں؟",
+  deleteStageWarning: "اس مرحلے کا تمام میڈیا بھی مستقل طور پر حذف ہو جائے گا۔",
+};
+
+const EN: typeof UR = {
+  ...COMMON.en,
+  notStarted: "Not started",
+  markedCompleted: "Project marked as completed",
+  markedActive: "Project marked as active",
+  detailsSaved: "Project details saved",
+  detailsFailed: "The details could not be saved",
+  linkRenewed: "New public link created. The old link no longer works.",
+  linkRenewFailed: "The link could not be renewed",
+  linkCopied: "Link copied",
+  stageAdded: "Stage added",
+  stageAddFailed: "The stage could not be added",
+  stageRenameFailed: "The stage name could not be saved",
+  stageDeleted: "Stage deleted",
+  stageDeleteFailed: "The stage could not be deleted",
+  orderFailed: "The order could not be saved",
+  sharing: "Client sharing",
+  sharingIntro: "Share the project's progress with your client. You can turn the link off at any time.",
+  linkActive: "The public link is on",
+  renewLink: "New link",
+  revokeLink: "Turn off",
+  actions: "Project actions",
+  editDetails: "Edit details",
+  markActive: "Mark as active",
+  markCompleted: "Mark as completed",
+  quickStats: "Quick numbers",
+  totalMedia: "Total media",
+  stagesDone: "Completed stages",
+  stagesLeft: "Remaining stages",
+  overallProgress: "Overall progress",
+  progress: (done, total) => `${done} of ${total} stages completed`,
+  mediaCount: (n) => (n === 1 ? "1 media item" : `${n} media items`),
+  addStage: "Add stage",
+  newStageName: "New stage name...",
+  editTitle: "Edit project details",
+  type: "Type",
+  save: "Save",
+  deleteStageTitle: "Delete this stage?",
+  deleteStageWarning: "All media in this stage will also be permanently deleted.",
+};
+
+const TEXT = { ur: UR, en: EN };
 
 type StageStatus = "not_started" | "in_progress" | "completed";
 
 const stageStatusConfig: Record<StageStatus, {
-  label: string; icon: React.ElementType;
+  label: "completed" | "inProgress" | "notStarted"; icon: React.ElementType;
   iconColor: string; badgeClass: string;
 }> = {
-  completed:   { label: "مکمل",      icon: CheckCircle2, iconColor: "text-emerald-400", badgeClass: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30" },
-  in_progress: { label: "جاری ہے",   icon: Clock,        iconColor: "text-primary",     badgeClass: "bg-primary/15 text-primary border-primary/30" },
-  not_started: { label: "شروع نہیں", icon: Circle,       iconColor: "text-white/25",    badgeClass: "bg-white/5 text-white/40 border-white/10" },
+  completed:   { label: "completed",  icon: CheckCircle2, iconColor: "text-emerald-400", badgeClass: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30" },
+  in_progress: { label: "inProgress", icon: Clock,        iconColor: "text-primary",     badgeClass: "bg-primary/15 text-primary border-primary/30" },
+  not_started: { label: "notStarted", icon: Circle,       iconColor: "text-white/25",    badgeClass: "bg-white/5 text-white/40 border-white/10" },
 };
 
 export default function AdminProject() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { lang, root, rootClass } = useAdminLang();
+  const t = TEXT[lang];
   const queryClient = useQueryClient();
   const [copied, setCopied] = useState(false);
 
@@ -69,63 +157,63 @@ export default function AdminProject() {
     mutationFn: (next: boolean) => setProjectPublic(id!, next),
     onSuccess: (_d, next) => {
       invalidate();
-      toast.success(next ? "عوامی لنک بن گیا" : "عوامی لنک منسوخ ہو گیا");
+      toast.success(next ? t.linkCreated : t.linkRevoked);
     },
-    onError: () => toast.error("تبدیلی محفوظ نہیں ہو سکی"),
+    onError: () => toast.error(t.changeFailed),
   });
 
   const changeStatus = useMutation({
     mutationFn: (next: "active" | "completed") => setProjectStatus(id!, next),
     onSuccess: (_d, next) => {
       invalidate();
-      toast.success(next === "completed" ? "پروجیکٹ مکمل کر دیا گیا" : "پروجیکٹ فعال کر دیا گیا");
+      toast.success(next === "completed" ? t.markedCompleted : t.markedActive);
     },
-    onError: () => toast.error("تبدیلی محفوظ نہیں ہو سکی"),
+    onError: () => toast.error(t.changeFailed),
   });
 
   const updateProjectMut = useMutation({
-    mutationFn: () => updateProject(id!, editForm),
+    mutationFn: () => updateProject(id!, { ...editForm, type: savedTerm(editForm.type) }),
     onSuccess: () => {
       invalidate();
       setEditOpen(false);
-      toast.success("پروجیکٹ کی تفصیلات محفوظ ہو گئیں");
+      toast.success(t.detailsSaved);
     },
-    onError: () => toast.error("تفصیلات محفوظ نہیں ہو سکیں"),
+    onError: () => toast.error(t.detailsFailed),
   });
 
   const deleteProjectMut = useMutation({
     mutationFn: () => deleteProject(id!),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["projects"] });
-      toast.success("پروجیکٹ حذف کر دیا گیا");
+      toast.success(t.projectDeleted);
       navigate("/admin/dashboard", { replace: true });
     },
-    onError: () => toast.error("پروجیکٹ حذف نہیں ہو سکا"),
+    onError: () => toast.error(t.projectDeleteFailed),
   });
 
   const regenTokenMut = useMutation({
     mutationFn: () => regeneratePublicToken(id!),
     onSuccess: () => {
       invalidate();
-      toast.success("نیا عوامی لنک بن گیا — پرانا لنک منسوخ ہو گیا");
+      toast.success(t.linkRenewed);
     },
-    onError: () => toast.error("لنک تجدید نہیں ہو سکا"),
+    onError: () => toast.error(t.linkRenewFailed),
   });
 
   const addStageMut = useMutation({
-    mutationFn: () => createStage(id!, newStageName.trim(), stages.length + 1),
+    mutationFn: () => createStage(id!, savedTerm(newStageName), stages.length + 1),
     onSuccess: () => {
       invalidate();
       setNewStageName("");
-      toast.success("مرحلہ شامل ہو گیا");
+      toast.success(t.stageAdded);
     },
-    onError: () => toast.error("مرحلہ شامل نہیں ہو سکا"),
+    onError: () => toast.error(t.stageAddFailed),
   });
 
   const renameStageMut = useMutation({
-    mutationFn: (vars: { stageId: string; name: string }) => renameStage(vars.stageId, vars.name),
+    mutationFn: (vars: { stageId: string; name: string }) => renameStage(vars.stageId, savedTerm(vars.name)),
     onSuccess: () => { invalidate(); setEditingStageId(null); },
-    onError: () => toast.error("مرحلے کا نام محفوظ نہیں ہو سکا"),
+    onError: () => toast.error(t.stageRenameFailed),
   });
 
   const deleteStageMut = useMutation({
@@ -133,15 +221,15 @@ export default function AdminProject() {
     onSuccess: () => {
       invalidate();
       setStageToDelete(null);
-      toast.success("مرحلہ حذف کر دیا گیا");
+      toast.success(t.stageDeleted);
     },
-    onError: () => toast.error("مرحلہ حذف نہیں ہو سکا"),
+    onError: () => toast.error(t.stageDeleteFailed),
   });
 
   const reorderStagesMut = useMutation({
     mutationFn: (orderedIds: string[]) => reorderStages(orderedIds),
     onSuccess: () => invalidate(),
-    onError: () => toast.error("ترتیب محفوظ نہیں ہو سکی"),
+    onError: () => toast.error(t.orderFailed),
   });
 
   const openEdit = () => {
@@ -149,7 +237,7 @@ export default function AdminProject() {
       name: project.name,
       clientName: project.clientName,
       address: project.address,
-      type: project.type,
+      type: showTerm(project.type, lang),
       startDate: project.startDate,
     });
     setEditOpen(true);
@@ -165,7 +253,7 @@ export default function AdminProject() {
 
   if (isLoading || !data) {
     return (
-      <div className="urdu min-h-screen bg-gray-950 flex items-center justify-center">
+      <div className="min-h-screen bg-gray-950 flex items-center justify-center">
         <div className="w-8 h-8 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
       </div>
     );
@@ -180,7 +268,7 @@ export default function AdminProject() {
   const handleCopyLink = () => {
     navigator.clipboard.writeText(publicUrl);
     setCopied(true);
-    toast.success("لنک کاپی ہو گیا");
+    toast.success(t.linkCopied);
     setTimeout(() => setCopied(false), 2000);
   };
 
@@ -189,37 +277,37 @@ export default function AdminProject() {
     changeStatus.mutate(project.status === "completed" ? "active" : "completed");
 
   return (
-    <div className="urdu min-h-screen bg-gray-950 text-white">
+    <div {...root} className={`${rootClass} min-h-screen bg-gray-950 text-white`}>
       <AdminSidebar />
 
       {/* ── Main ── */}
-      <main className="p-8 pt-20 md:pt-8 md:mr-60">
+      <main className="p-8 pt-20 md:pt-8 md:ms-60">
         {/* Breadcrumb */}
         <button
           onClick={() => navigate("/admin/dashboard")}
-          className="flex items-center gap-2 text-white/40 hover:text-white text-sm mb-6 transition-colors"
+          className="flex items-center gap-2 text-white/40 hover:text-white text-sm mb-6 transition-colors ltr:flex-row-reverse"
         >
-          ڈیش بورڈ <ChevronLeft className="w-4 h-4" />
+          {t.dashboard} <ChevronLeft className="w-4 h-4" />
         </button>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {/* ── Left: controls ── */}
+          {/* ── Controls ── */}
           <div className="space-y-4 order-last">
             {/* Share */}
             <Card className="bg-white/5 border-white/10">
               <CardContent className="p-5 space-y-4">
-                <div className="flex items-center gap-2 justify-end">
-                  <h3 className="text-sm font-semibold text-white">کلائنٹ شیئرنگ</h3>
+                <div className="flex items-center gap-2 justify-end ltr:flex-row-reverse">
+                  <h3 className="text-sm font-semibold text-white">{t.sharing}</h3>
                   <Share2 className="w-4 h-4 text-white/50" />
                 </div>
 
                 {project.isPublic ? (
                   <div className="space-y-3">
-                    <div className="flex items-center gap-1.5 text-xs text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 rounded-lg px-3 py-2 justify-end">
-                      عوامی لنک فعال ہے
+                    <div className="flex items-center gap-1.5 text-xs text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 rounded-lg px-3 py-2 justify-end ltr:flex-row-reverse">
+                      {t.linkActive}
                       <Link2 className="w-3.5 h-3.5" />
                     </div>
-                    <div className="flex gap-2">
+                    <div className="flex gap-2 ltr:flex-row-reverse">
                       <button
                         onClick={handleCopyLink}
                         className="px-3 py-2 bg-white/10 hover:bg-white/15 border border-white/10 rounded-lg text-white/60 hover:text-white transition-colors flex-shrink-0"
@@ -237,25 +325,25 @@ export default function AdminProject() {
                         disabled={regenTokenMut.isPending}
                         className="border-white/20 text-white hover:bg-white/10 gap-1.5"
                       >
-                        <RefreshCw className="w-3.5 h-3.5" /> لنک تجدید کریں
+                        <RefreshCw className="w-3.5 h-3.5" /> {t.renewLink}
                       </Button>
                       <Button
                         variant="outline" size="sm"
                         onClick={handleTogglePublic}
                         className="border-red-500/30 text-red-400 hover:bg-red-500/10 hover:text-red-300 gap-1.5"
                       >
-                        <RotateCcw className="w-3.5 h-3.5" /> منسوخ کریں
+                        <RotateCcw className="w-3.5 h-3.5" /> {t.revokeLink}
                       </Button>
                     </div>
                   </div>
                 ) : (
                   <div className="space-y-3">
-                    <p className="text-xs text-white/40 text-right">
-                      اپنے کلائنٹ کے ساتھ پروجیکٹ کی پیشرفت شیئر کریں۔ کسی بھی وقت منسوخ کر سکتے ہیں۔
+                    <p className="text-xs text-white/40 text-start">
+                      {t.sharingIntro}
                     </p>
                     <Button size="sm" onClick={handleTogglePublic}
                       className="w-full bg-primary hover:bg-primary/90 text-white gap-2">
-                      عوامی لنک بنائیں <Link2 className="w-3.5 h-3.5" />
+                      {t.createLink} <Link2 className="w-3.5 h-3.5" />
                     </Button>
                   </div>
                 )}
@@ -265,13 +353,13 @@ export default function AdminProject() {
             {/* Actions */}
             <Card className="bg-white/5 border-white/10">
               <CardContent className="p-5 space-y-3">
-                <h3 className="text-sm font-semibold text-white text-right">پروجیکٹ اقدامات</h3>
+                <h3 className="text-sm font-semibold text-white text-start">{t.actions}</h3>
                 <Button
                   variant="outline" size="sm"
                   onClick={openEdit}
                   className="w-full border-white/20 text-white hover:bg-white/10 gap-2"
                 >
-                  تفصیلات میں ترمیم <Pencil className="w-3.5 h-3.5" />
+                  {t.editDetails} <Pencil className="w-3.5 h-3.5" />
                 </Button>
                 <Button
                   variant="outline" size="sm"
@@ -283,8 +371,8 @@ export default function AdminProject() {
                   }`}
                 >
                   {project.status === "completed"
-                    ? <>فعال کریں <RotateCcw className="w-3.5 h-3.5" /></>
-                    : <>مکمل کریں <CheckCircle2 className="w-3.5 h-3.5" /></>
+                    ? <>{t.markActive} <RotateCcw className="w-3.5 h-3.5" /></>
+                    : <>{t.markCompleted} <CheckCircle2 className="w-3.5 h-3.5" /></>
                   }
                 </Button>
                 <Button
@@ -292,7 +380,7 @@ export default function AdminProject() {
                   onClick={() => setDeleteProjectOpen(true)}
                   className="w-full border-red-500/30 text-red-400 hover:bg-red-500/10 hover:text-red-300 gap-2"
                 >
-                  پروجیکٹ حذف کریں <Trash2 className="w-3.5 h-3.5" />
+                  {t.deleteProject} <Trash2 className="w-3.5 h-3.5" />
                 </Button>
               </CardContent>
             </Card>
@@ -300,16 +388,16 @@ export default function AdminProject() {
             {/* Quick stats */}
             <Card className="bg-white/5 border-white/10">
               <CardContent className="p-5 space-y-3">
-                <h3 className="text-sm font-semibold text-white text-right">فوری اعداد و شمار</h3>
+                <h3 className="text-sm font-semibold text-white text-start">{t.quickStats}</h3>
                 <div className="space-y-2">
                   {[
-                    { label: "کل میڈیا",    value: stages.reduce((a, s) => a + s.mediaCount, 0), icon: ImageIcon },
-                    { label: "مکمل مراحل", value: completed,       icon: CheckCircle2 },
-                    { label: "باقی مراحل", value: total - completed, icon: Clock },
+                    { label: t.totalMedia,  value: stages.reduce((a, s) => a + s.mediaCount, 0), icon: ImageIcon },
+                    { label: t.stagesDone, value: completed,       icon: CheckCircle2 },
+                    { label: t.stagesLeft, value: total - completed, icon: Clock },
                   ].map(({ label, value, icon: Icon }) => (
-                    <div key={label} className="flex items-center justify-between text-sm">
+                    <div key={label} className="flex items-center justify-between text-sm ltr:flex-row-reverse">
                       <span className="font-semibold text-white">{value}</span>
-                      <span className="flex items-center gap-2 text-white/40">
+                      <span className="flex items-center gap-2 text-white/40 ltr:flex-row-reverse">
                         {label}
                         <Icon className="w-3.5 h-3.5" />
                       </span>
@@ -320,53 +408,53 @@ export default function AdminProject() {
             </Card>
           </div>
 
-          {/* ── Right: stage timeline ── */}
+          {/* ── Stage timeline ── */}
           <div className="md:col-span-2 space-y-4">
             {/* Project title */}
-            <div className="mb-6 text-right">
-              <div className="flex items-center gap-3 flex-wrap justify-end mb-1">
+            <div className="mb-6 text-start">
+              <div className="flex items-center gap-3 flex-wrap justify-end mb-1 ltr:flex-row-reverse ltr:flex-wrap-reverse">
                 <span className={`text-xs px-2.5 py-1 rounded-full border font-medium ${
                   project.status === "completed"
                     ? "bg-primary/15 text-primary border-primary/30"
                     : "bg-emerald-500/15 text-emerald-400 border-emerald-500/30"
                 }`}>
-                  {project.status === "completed" ? "مکمل" : "فعال"}
+                  {t[project.status]}
                 </span>
                 <span className="text-xs px-2.5 py-1 rounded-full border font-medium bg-blue-500/15 text-blue-400 border-blue-500/30">
-                  {project.type}
+                  {showTerm(project.type, lang)}
                 </span>
                 <h1 className="text-2xl font-bold text-white">{project.name}</h1>
               </div>
 
-              <div className="flex items-center gap-4 text-sm text-white/40 flex-wrap justify-end">
-                <span className="flex items-center gap-1.5">
-                  {new Date(project.startDate).toLocaleDateString("ur-PK", { day: "numeric", month: "short", year: "numeric" })}
+              <div className="flex items-center gap-4 text-sm text-white/40 flex-wrap justify-end ltr:flex-row-reverse ltr:flex-wrap-reverse">
+                <span className="flex items-center gap-1.5 ltr:flex-row-reverse">
+                  {formatDate(project.startDate, lang)}
                   <Calendar className="w-3.5 h-3.5" />
                 </span>
-                <span className="flex items-center gap-1.5">{project.address}<MapPin className="w-3.5 h-3.5" /></span>
-                <span className="flex items-center gap-1.5">{project.clientName}<User className="w-3.5 h-3.5" /></span>
+                <span className="flex items-center gap-1.5 ltr:flex-row-reverse">{project.address}<MapPin className="w-3.5 h-3.5" /></span>
+                <span className="flex items-center gap-1.5 ltr:flex-row-reverse">{project.clientName}<User className="w-3.5 h-3.5" /></span>
               </div>
             </div>
 
             {/* Progress bar */}
             <Card className="bg-white/5 border-white/10 mb-2">
               <CardContent className="p-4">
-                <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center justify-between mb-2 ltr:flex-row-reverse">
                   <span className="text-sm font-bold text-primary">{progressPct}%</span>
-                  <span className="text-sm text-white/60">مجموعی پیشرفت</span>
+                  <span className="text-sm text-white/60">{t.overallProgress}</span>
                 </div>
                 <div className="w-full h-2 bg-white/10 rounded-full overflow-hidden">
                   <div className="h-full bg-primary rounded-full transition-all duration-500" style={{ width: `${progressPct}%` }} />
                 </div>
-                <p className="text-xs text-white/30 mt-2 text-right">{total} میں سے {completed} مراحل مکمل</p>
+                <p className="text-xs text-white/30 mt-2 text-start">{t.progress(completed, total)}</p>
               </CardContent>
             </Card>
 
-            <h2 className="text-sm font-semibold text-white/50 uppercase tracking-wider text-right">تعمیراتی مراحل</h2>
+            <h2 className="text-sm font-semibold text-white/50 uppercase tracking-wider ltr:normal-case ltr:tracking-normal text-start">{t.buildStages}</h2>
 
             {/* Timeline */}
             <div className="relative">
-              <div className="absolute right-[19px] top-6 bottom-6 w-0.5 bg-white/10 z-0" />
+              <div className="absolute right-[19px] ltr:hidden top-6 bottom-6 w-0.5 bg-white/10 z-0" />
               <div className="space-y-3">
                 {stages.map((stage, index) => {
                   const cfg = stageStatusConfig[stage.status as StageStatus];
@@ -376,14 +464,14 @@ export default function AdminProject() {
                     <div
                       key={stage.id}
                       onClick={() => !isEditing && navigate(`/admin/projects/${id}/stage/${stage.id}`)}
-                      className={`relative flex items-center gap-4 p-4 rounded-xl border transition-all cursor-pointer group
+                      className={`relative flex items-center gap-4 p-4 rounded-xl border transition-all cursor-pointer group ltr:flex-row-reverse ltr:max-sm:gap-2 ltr:max-sm:p-3
                         ${stage.status === "in_progress" ? "bg-primary/10 border-primary/30 hover:bg-primary/15"
                         : stage.status === "completed"   ? "bg-emerald-500/5 border-emerald-500/20 hover:bg-emerald-500/10"
                         : "bg-white/3 border-white/8 hover:bg-white/6 hover:border-white/15"}`}
                     >
                       {/* Arrow */}
-                      <ChevronLeft className={`w-4 h-4 flex-shrink-0 transition-all ${
-                        stage.status === "not_started" ? "text-white/15" : "text-white/40 group-hover:text-white group-hover:-translate-x-0.5"
+                      <ChevronLeft className={`w-4 h-4 flex-shrink-0 transition-all ltr:rotate-180 ${
+                        stage.status === "not_started" ? "text-white/15" : "text-white/40 group-hover:text-white group-hover:-translate-x-0.5 ltr:group-hover:translate-x-0.5"
                       }`} />
 
                       {/* Row actions: reorder / rename / delete */}
@@ -406,7 +494,7 @@ export default function AdminProject() {
                           <ChevronDown className="w-3.5 h-3.5" />
                         </button>
                         <button
-                          onClick={() => { setEditingStageId(stage.id); setEditStageName(stage.name); }}
+                          onClick={() => { setEditingStageId(stage.id); setEditStageName(showTerm(stage.name, lang)); }}
                           className="p-1 rounded text-white/30 hover:text-white hover:bg-white/10 transition-colors"
                         >
                           <Pencil className="w-3.5 h-3.5" />
@@ -420,9 +508,9 @@ export default function AdminProject() {
                       </div>
 
                       {/* Stage info */}
-                      <div className="flex-1 min-w-0 text-right">
+                      <div className="flex-1 min-w-0 text-start">
                         {isEditing ? (
-                          <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
+                          <div className="flex items-center gap-2 ltr:flex-row-reverse" onClick={(e) => e.stopPropagation()}>
                             <button
                               onClick={() => setEditingStageId(null)}
                               className="p-1.5 bg-white/10 rounded text-white/50 hover:text-white transition-colors flex-shrink-0"
@@ -445,20 +533,20 @@ export default function AdminProject() {
                           </div>
                         ) : (
                           <>
-                            <div className="flex items-center gap-2 flex-wrap justify-end">
-                              <span className={`text-xs px-2 py-0.5 rounded-full border font-medium ${cfg.badgeClass}`}>
-                                {cfg.label}
+                            <div className="flex items-center gap-2 flex-wrap justify-end ltr:flex-row-reverse ltr:flex-wrap-reverse">
+                              <span className={`text-xs px-2 py-0.5 rounded-full border font-medium ltr:whitespace-nowrap ${cfg.badgeClass}`}>
+                                {t[cfg.label]}
                               </span>
                               <h3 className={`font-semibold text-sm ${stage.status === "not_started" ? "text-white/50" : "text-white"} group-hover:text-white transition-colors`}>
-                                {stage.name}
+                                {showTerm(stage.name, lang)}
                               </h3>
                               <span className="text-xs text-white/30 font-mono">
                                 {String(stage.order).padStart(2, "0")}
                               </span>
                             </div>
                             {stage.mediaCount > 0 && (
-                              <div className="flex items-center gap-1 mt-1 text-xs text-white/30 justify-end">
-                                {stage.mediaCount} میڈیا آئٹمز
+                              <div className="flex items-center gap-1 mt-1 text-xs text-white/30 justify-end ltr:flex-row-reverse">
+                                {t.mediaCount(stage.mediaCount)}
                                 <ImageIcon className="w-3 h-3" />
                               </div>
                             )}
@@ -481,7 +569,7 @@ export default function AdminProject() {
             </div>
 
             {/* Add stage */}
-            <div className="flex gap-2 pt-1">
+            <div className="flex gap-2 pt-1 ltr:flex-row-reverse">
               <Button
                 type="button"
                 onClick={() => newStageName.trim() && addStageMut.mutate()}
@@ -489,10 +577,10 @@ export default function AdminProject() {
                 variant="outline"
                 className="border-white/20 text-white hover:bg-white/10 gap-1.5 flex-shrink-0"
               >
-                <Plus className="w-4 h-4" /> مرحلہ شامل کریں
+                <Plus className="w-4 h-4" /> {t.addStage}
               </Button>
               <Input
-                placeholder="نیا مرحلہ کا نام..."
+                placeholder={t.newStageName}
                 value={newStageName}
                 onChange={(e) => setNewStageName(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && newStageName.trim() && addStageMut.mutate()}
@@ -505,13 +593,13 @@ export default function AdminProject() {
 
       {/* ── Edit project dialog ── */}
       <Dialog open={editOpen} onOpenChange={setEditOpen}>
-        <DialogContent className="urdu bg-gray-950 border-white/10 text-white" dir="rtl">
+        <DialogContent {...root} className={`${rootClass} bg-gray-950 border-white/10 text-white`}>
           <DialogHeader>
-            <DialogTitle className="text-white text-right">پروجیکٹ کی تفصیلات میں ترمیم</DialogTitle>
+            <DialogTitle className="text-white text-start">{t.editTitle}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-1.5">
-              <Label className="text-white/70 text-sm">پروجیکٹ کا نام</Label>
+              <Label className="text-white/70 text-sm">{t.projectName}</Label>
               <Input
                 value={editForm.name}
                 onChange={(e) => setEditForm((f) => ({ ...f, name: e.target.value }))}
@@ -519,7 +607,7 @@ export default function AdminProject() {
               />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-white/70 text-sm">کلائنٹ کا نام</Label>
+              <Label className="text-white/70 text-sm">{t.clientName}</Label>
               <Input
                 value={editForm.clientName}
                 onChange={(e) => setEditForm((f) => ({ ...f, clientName: e.target.value }))}
@@ -527,7 +615,7 @@ export default function AdminProject() {
               />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-white/70 text-sm">پتہ</Label>
+              <Label className="text-white/70 text-sm">{t.address}</Label>
               <Input
                 value={editForm.address}
                 onChange={(e) => setEditForm((f) => ({ ...f, address: e.target.value }))}
@@ -536,7 +624,7 @@ export default function AdminProject() {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <Label className="text-white/70 text-sm">قسم</Label>
+                <Label className="text-white/70 text-sm">{t.type}</Label>
                 <Input
                   value={editForm.type}
                   onChange={(e) => setEditForm((f) => ({ ...f, type: e.target.value }))}
@@ -544,7 +632,7 @@ export default function AdminProject() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label className="text-white/70 text-sm">شروع کی تاریخ</Label>
+                <Label className="text-white/70 text-sm">{t.startDate}</Label>
                 <Input
                   type="date"
                   value={editForm.startDate}
@@ -561,10 +649,10 @@ export default function AdminProject() {
               disabled={updateProjectMut.isPending}
               className="bg-primary hover:bg-primary/90 text-white"
             >
-              محفوظ کریں
+              {t.save}
             </Button>
             <Button variant="outline" onClick={() => setEditOpen(false)} className="border-white/20 text-white hover:bg-white/10">
-              منسوخ
+              {t.cancel}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -572,11 +660,11 @@ export default function AdminProject() {
 
       {/* ── Delete project confirm ── */}
       <AlertDialog open={deleteProjectOpen} onOpenChange={setDeleteProjectOpen}>
-        <AlertDialogContent className="urdu bg-gray-950 border-white/10 text-white" dir="rtl">
+        <AlertDialogContent {...root} className={`${rootClass} bg-gray-950 border-white/10 text-white`}>
           <AlertDialogHeader>
-            <AlertDialogTitle className="text-white text-right">پروجیکٹ حذف کریں؟</AlertDialogTitle>
-            <AlertDialogDescription className="text-white/50 text-right">
-              یہ عمل واپس نہیں ہو سکتا۔ اس پروجیکٹ کے تمام مراحل اور میڈیا بھی مستقل طور پر حذف ہو جائیں گے۔
+            <AlertDialogTitle className="text-white text-start">{t.deleteProjectTitle}</AlertDialogTitle>
+            <AlertDialogDescription className="text-white/50 text-start">
+              {t.deleteProjectWarning}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -585,10 +673,10 @@ export default function AdminProject() {
               disabled={deleteProjectMut.isPending}
               className="bg-red-500 hover:bg-red-600 text-white"
             >
-              ہاں، حذف کریں
+              {t.confirmDelete}
             </AlertDialogAction>
             <AlertDialogCancel className="border-white/20 text-white hover:bg-white/10 bg-transparent">
-              منسوخ
+              {t.cancel}
             </AlertDialogCancel>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -596,11 +684,11 @@ export default function AdminProject() {
 
       {/* ── Delete stage confirm ── */}
       <AlertDialog open={!!stageToDelete} onOpenChange={(open) => !open && setStageToDelete(null)}>
-        <AlertDialogContent className="urdu bg-gray-950 border-white/10 text-white" dir="rtl">
+        <AlertDialogContent {...root} className={`${rootClass} bg-gray-950 border-white/10 text-white`}>
           <AlertDialogHeader>
-            <AlertDialogTitle className="text-white text-right">مرحلہ حذف کریں؟</AlertDialogTitle>
-            <AlertDialogDescription className="text-white/50 text-right">
-              اس مرحلے کا تمام میڈیا بھی مستقل طور پر حذف ہو جائے گا۔
+            <AlertDialogTitle className="text-white text-start">{t.deleteStageTitle}</AlertDialogTitle>
+            <AlertDialogDescription className="text-white/50 text-start">
+              {t.deleteStageWarning}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -609,10 +697,10 @@ export default function AdminProject() {
               disabled={deleteStageMut.isPending}
               className="bg-red-500 hover:bg-red-600 text-white"
             >
-              ہاں، حذف کریں
+              {t.confirmDelete}
             </AlertDialogAction>
             <AlertDialogCancel className="border-white/20 text-white hover:bg-white/10 bg-transparent">
-              منسوخ
+              {t.cancel}
             </AlertDialogCancel>
           </AlertDialogFooter>
         </AlertDialogContent>

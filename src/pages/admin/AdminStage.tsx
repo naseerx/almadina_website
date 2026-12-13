@@ -18,12 +18,14 @@ import AdminSidebar from "@/components/admin/AdminSidebar";
 import { getStageDetail, updateStageStatus } from "@/api/stages";
 import { uploadMediaFile, addVideoLink, updateMediaCaption, deleteMedia } from "@/api/media";
 import type { MediaItem, StageStatus } from "@/api/types";
+import { useAdminLang } from "@/hooks/useAdminLang";
+import { COMMON, showTerm } from "@/lib/adminText";
 import "@/styles/urdu-font.css";
 
-const STAGE_STATUSES: { value: StageStatus; label: string; icon: React.ElementType; cls: string }[] = [
-  { value: "not_started", label: "شروع نہیں ہوا", icon: Circle,       cls: "border-white/20 text-white/50 hover:bg-white/10" },
-  { value: "in_progress", label: "جاری ہے",       icon: Clock,        cls: "border-primary/50 text-primary hover:bg-primary/10" },
-  { value: "completed",   label: "مکمل",          icon: CheckCircle2, cls: "border-emerald-500/50 text-emerald-400 hover:bg-emerald-500/10" },
+const STAGE_STATUSES: { value: StageStatus; icon: React.ElementType; cls: string }[] = [
+  { value: "not_started", icon: Circle,       cls: "border-white/20 text-white/50 hover:bg-white/10" },
+  { value: "in_progress", icon: Clock,        cls: "border-primary/50 text-primary hover:bg-primary/10" },
+  { value: "completed",   icon: CheckCircle2, cls: "border-emerald-500/50 text-emerald-400 hover:bg-emerald-500/10" },
 ];
 
 // Matches this Cloudinary account's free-tier limits (Settings → Usage).
@@ -31,6 +33,99 @@ const MAX_IMAGE_SIZE_MB = 10;
 const MAX_VIDEO_SIZE_MB = 100;
 const MAX_IMAGE_SIZE_BYTES = MAX_IMAGE_SIZE_MB * 1024 * 1024;
 const MAX_VIDEO_SIZE_BYTES = MAX_VIDEO_SIZE_MB * 1024 * 1024;
+
+const UR = {
+  ...COMMON.ur,
+  statuses: { not_started: "شروع نہیں ہوا", in_progress: COMMON.ur.inProgress, completed: COMMON.ur.completed },
+  statusChanged: (status: string) => `مرحلہ "${status}" کر دیا گیا`,
+  statusFailed: "حیثیت تبدیل نہیں ہو سکی",
+  stageStatus: "مرحلے کی حیثیت",
+  photosAdded: (n: number) => `${n} تصویر${n > 1 ? "یں" : ""} شامل ہو گئی`,
+  photoFailed: "تصویر اپلوڈ نہیں ہو سکی",
+  filesTooBig: (n: number) => `${n} فائل${n > 1 ? "یں" : ""} ${MAX_IMAGE_SIZE_MB}MB سے بڑی ہیں اور شامل نہیں کی گئیں`,
+  videoAdded: "ویڈیو شامل ہو گئی",
+  videoFailed: "ویڈیو اپلوڈ نہیں ہو سکی",
+  videoTooBig: `ویڈیو ${MAX_VIDEO_SIZE_MB}MB سے بڑی ہے اور اپلوڈ نہیں ہو سکتی`,
+  linkAdded: "ویڈیو لنک شامل ہو گیا",
+  linkFailed: "لنک شامل نہیں ہو سکا",
+  linkMissing: "براہ کرم ویڈیو لنک درج کریں",
+  captionFailed: "عنوان محفوظ نہیں ہو سکا",
+  mediaDeleted: "میڈیا ہٹا دیا گیا",
+  mediaDeleteFailed: "میڈیا ہٹایا نہیں جا سکا",
+  media: "میڈیا",
+  photos: "تصاویر",
+  videos: "ویڈیوز",
+  addVideo: "ویڈیو شامل کریں",
+  uploadingVideo: "اپلوڈ ہو رہی ہے...",
+  addPhotos: "تصاویر شامل کریں",
+  uploadingPhotos: "اپلوڈ ہو رہی ہیں...",
+  uploadFile: "فائل اپلوڈ",
+  pasteLink: "لنک چسپاں کریں",
+  chooseVideo: "ویڈیو فائل منتخب کرنے کے لیے کلک کریں",
+  videoTypes: `MP4، MOV، AVI قابل قبول ہیں — ${MAX_VIDEO_SIZE_MB}MB تک`,
+  linkLabel: "یوٹیوب / گوگل ڈرائیو / کوئی بھی ویڈیو لنک",
+  captionLabel: "عنوان (اختیاری)",
+  captionExample: "مثلاً: دیوار معائنہ ویڈیو",
+  addLink: "لنک شامل کریں",
+  addingLink: "شامل ہو رہا ہے...",
+  noMedia: "ابھی کوئی میڈیا نہیں ہے۔",
+  noMediaHint: "اس مرحلے کی دستاویز کے لیے تصاویر یا ویڈیوز شامل کریں۔",
+  writeCaption: "عنوان لکھیں...",
+  noCaption: "کوئی عنوان نہیں",
+  save: "محفوظ",
+  uploadedVideo: "اپلوڈ کی گئی ویڈیو",
+  backToProject: "پروجیکٹ پر واپس",
+  deleteMediaTitle: "میڈیا حذف کریں؟",
+  deleteMediaWarning: "یہ عمل واپس نہیں ہو سکتا۔",
+};
+
+const EN: typeof UR = {
+  ...COMMON.en,
+  statuses: { not_started: "Not started", in_progress: COMMON.en.inProgress, completed: COMMON.en.completed },
+  statusChanged: (status) => `Stage marked "${status}"`,
+  statusFailed: "The status could not be changed",
+  stageStatus: "Stage status",
+  photosAdded: (n) => (n === 1 ? "1 photo added" : `${n} photos added`),
+  photoFailed: "The photo could not be uploaded",
+  filesTooBig: (n) =>
+    `${n === 1 ? "1 file is" : `${n} files are`} larger than ${MAX_IMAGE_SIZE_MB}MB and ${n === 1 ? "was" : "were"} not added`,
+  videoAdded: "Video added",
+  videoFailed: "The video could not be uploaded",
+  videoTooBig: `The video is larger than ${MAX_VIDEO_SIZE_MB}MB and cannot be uploaded`,
+  linkAdded: "Video link added",
+  linkFailed: "The link could not be added",
+  linkMissing: "Enter a video link",
+  captionFailed: "The caption could not be saved",
+  mediaDeleted: "Media deleted",
+  mediaDeleteFailed: "The media could not be deleted",
+  media: "Media",
+  photos: "Photos",
+  videos: "Videos",
+  addVideo: "Add video",
+  uploadingVideo: "Uploading...",
+  addPhotos: "Add photos",
+  uploadingPhotos: "Uploading...",
+  uploadFile: "Upload file",
+  pasteLink: "Paste link",
+  chooseVideo: "Click to choose a video file",
+  videoTypes: `MP4, MOV or AVI, up to ${MAX_VIDEO_SIZE_MB}MB`,
+  linkLabel: "YouTube, Google Drive or any other video link",
+  captionLabel: "Caption (optional)",
+  captionExample: "Example: Wall inspection video",
+  addLink: "Add link",
+  addingLink: "Adding...",
+  noMedia: "There is no media yet.",
+  noMediaHint: "Add photos or videos to document this stage.",
+  writeCaption: "Write a caption...",
+  noCaption: "No caption",
+  save: "Save",
+  uploadedVideo: "Uploaded video",
+  backToProject: "Back to project",
+  deleteMediaTitle: "Delete this media?",
+  deleteMediaWarning: "This cannot be undone.",
+};
+
+const TEXT = { ur: UR, en: EN };
 
 const statusActiveCls: Record<StageStatus, string> = {
   not_started: "bg-white/10 border-white/30 text-white",
@@ -41,6 +136,8 @@ const statusActiveCls: Record<StageStatus, string> = {
 export default function AdminStage() {
   const { id, stageId } = useParams<{ id: string; stageId: string }>();
   const navigate = useNavigate();
+  const { lang, root, rootClass } = useAdminLang();
+  const t = TEXT[lang];
   const queryClient = useQueryClient();
 
   const { data: stage, isLoading } = useQuery({
@@ -69,9 +166,9 @@ export default function AdminStage() {
     mutationFn: (s: StageStatus) => updateStageStatus(stageId!, s),
     onSuccess: (_d, s) => {
       refresh();
-      toast.success(`مرحلہ "${STAGE_STATUSES.find((x) => x.value === s)?.label}" کر دیا گیا`);
+      toast.success(t.statusChanged(t.statuses[s]));
     },
-    onError: () => toast.error("حیثیت تبدیل نہیں ہو سکی"),
+    onError: () => toast.error(t.statusFailed),
   });
 
   const uploadPhotos = useMutation({
@@ -79,15 +176,15 @@ export default function AdminStage() {
       Promise.all(files.map((f) => uploadMediaFile(stageId!, f, "image"))),
     onSuccess: (items) => {
       refresh();
-      toast.success(`${items.length} تصویر${items.length > 1 ? "یں" : ""} شامل ہو گئی`);
+      toast.success(t.photosAdded(items.length));
     },
-    onError: () => toast.error("تصویر اپلوڈ نہیں ہو سکی"),
+    onError: () => toast.error(t.photoFailed),
   });
 
   const uploadVideo = useMutation({
     mutationFn: (file: File) => uploadMediaFile(stageId!, file, "video_file"),
-    onSuccess: () => { refresh(); toast.success("ویڈیو شامل ہو گئی"); },
-    onError: () => toast.error("ویڈیو اپلوڈ نہیں ہو سکی"),
+    onSuccess: () => { refresh(); toast.success(t.videoAdded); },
+    onError: () => toast.error(t.videoFailed),
   });
 
   const addLink = useMutation({
@@ -97,21 +194,21 @@ export default function AdminStage() {
       setVideoLink("");
       setVideoLinkCaption("");
       setAddMode(null);
-      toast.success("ویڈیو لنک شامل ہو گیا");
+      toast.success(t.linkAdded);
     },
-    onError: () => toast.error("لنک شامل نہیں ہو سکا"),
+    onError: () => toast.error(t.linkFailed),
   });
 
   const saveCaptionMut = useMutation({
     mutationFn: (vars: { id: string; caption: string }) => updateMediaCaption(vars.id, vars.caption),
     onSuccess: () => { refresh(); setEditingId(null); },
-    onError: () => toast.error("عنوان محفوظ نہیں ہو سکا"),
+    onError: () => toast.error(t.captionFailed),
   });
 
   const deleteMut = useMutation({
     mutationFn: (mediaId: string) => deleteMedia(mediaId),
-    onSuccess: () => { refresh(); setMediaToDelete(null); toast.success("میڈیا ہٹا دیا گیا"); },
-    onError: () => toast.error("میڈیا ہٹایا نہیں جا سکا"),
+    onSuccess: () => { refresh(); setMediaToDelete(null); toast.success(t.mediaDeleted); },
+    onError: () => toast.error(t.mediaDeleteFailed),
   });
 
   const handleStatusChange = (s: StageStatus) => statusMutation.mutate(s);
@@ -122,7 +219,7 @@ export default function AdminStage() {
     const oversized = all.filter((f) => f.size > MAX_IMAGE_SIZE_BYTES);
     const valid = all.filter((f) => f.size <= MAX_IMAGE_SIZE_BYTES);
     if (oversized.length) {
-      toast.error(`${oversized.length} فائل${oversized.length > 1 ? "یں" : ""} ${MAX_IMAGE_SIZE_MB}MB سے بڑی ہیں اور شامل نہیں کی گئیں`);
+      toast.error(t.filesTooBig(oversized.length));
     }
     if (!valid.length) return;
     setAddMode(null);
@@ -133,7 +230,7 @@ export default function AdminStage() {
     if (!files || !files[0]) return;
     const file = files[0];
     if (file.size > MAX_VIDEO_SIZE_BYTES) {
-      toast.error(`ویڈیو ${MAX_VIDEO_SIZE_MB}MB سے بڑی ہے اور اپلوڈ نہیں ہو سکتی`);
+      toast.error(t.videoTooBig);
       return;
     }
     setAddMode(null);
@@ -141,7 +238,7 @@ export default function AdminStage() {
   };
 
   const handleAddVideoLink = () => {
-    if (!videoLink.trim()) { toast.error("براہ کرم ویڈیو لنک درج کریں"); return; }
+    if (!videoLink.trim()) { toast.error(t.linkMissing); return; }
     addLink.mutate();
   };
 
@@ -151,39 +248,40 @@ export default function AdminStage() {
 
   if (isLoading || !stage) {
     return (
-      <div className="urdu min-h-screen bg-gray-950 flex items-center justify-center">
+      <div className="min-h-screen bg-gray-950 flex items-center justify-center">
         <div className="w-8 h-8 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
       </div>
     );
   }
 
+  const stageName = showTerm(stage.name, lang);
   const media = stage.media;
   const images = media.filter((m) => m.type === "image");
   const videos = media.filter((m) => m.type !== "image");
 
   return (
-    <div className="urdu min-h-screen bg-gray-950 text-white">
+    <div {...root} className={`${rootClass} min-h-screen bg-gray-950 text-white`}>
       <AdminSidebar />
 
       {/* ── Main ── */}
-      <main className="p-8 pt-20 md:pt-8 max-w-5xl md:mr-60">
+      <main className="p-8 pt-20 md:pt-8 max-w-5xl md:ms-60">
         {/* Breadcrumb */}
-        <div className="flex items-center gap-2 text-sm text-white/40 mb-6 justify-end">
-          <span className="text-white">{stage.name}</span>
+        <div className="flex items-center gap-2 text-sm text-white/40 mb-6 justify-end ltr:flex-row-reverse">
+          <span className="text-white">{stageName}</span>
           <ChevronRight className="w-3.5 h-3.5" />
           <button onClick={() => navigate(`/admin/projects/${id}`)} className="hover:text-white transition-colors">
             {stage.projectName}
           </button>
           <ChevronRight className="w-3.5 h-3.5" />
           <button onClick={() => navigate("/admin/dashboard")} className="hover:text-white transition-colors">
-            ڈیش بورڈ
+            {t.dashboard}
           </button>
         </div>
 
         {/* Stage header */}
-        <div className="mb-8 text-right">
-          <div className="flex items-center gap-3 mb-1 justify-end">
-            <h1 className="text-2xl font-bold text-white">{stage.name}</h1>
+        <div className="mb-8 text-start">
+          <div className="flex items-center gap-3 mb-1 justify-end ltr:flex-row-reverse">
+            <h1 className="text-2xl font-bold text-white">{stageName}</h1>
             <span className="text-white/30 font-mono text-sm">{String(stage.order).padStart(2, "0")}</span>
           </div>
           <p className="text-white/40 text-sm">{stage.projectName}</p>
@@ -192,18 +290,18 @@ export default function AdminStage() {
         {/* ── Status selector ── */}
         <Card className="bg-white/5 border-white/10 mb-8">
           <CardContent className="p-5">
-            <p className="text-sm text-white/50 mb-3 text-right">مرحلے کی حیثیت</p>
-            <div className="flex gap-3 flex-wrap justify-end">
-              {STAGE_STATUSES.map(({ value, label, icon: Icon, cls }) => (
+            <p className="text-sm text-white/50 mb-3 text-start">{t.stageStatus}</p>
+            <div className="flex gap-3 flex-wrap justify-end ltr:justify-start">
+              {STAGE_STATUSES.map(({ value, icon: Icon, cls }) => (
                 <button
                   key={value}
                   onClick={() => handleStatusChange(value)}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-lg border text-sm font-medium transition-all ${
+                  className={`flex items-center gap-2 px-4 py-2 rounded-lg border text-sm font-medium transition-all ltr:flex-row-reverse ${
                     stage.status === value ? statusActiveCls[value] : `${cls} bg-transparent`
                   }`}
                 >
                   {stage.status === value && <Check className="w-3.5 h-3.5" />}
-                  {label}
+                  {t.statuses[value]}
                   <Icon className="w-4 h-4" />
                 </button>
               ))}
@@ -212,22 +310,22 @@ export default function AdminStage() {
         </Card>
 
         {/* ── Add media buttons ── */}
-        <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center justify-between mb-4 ltr:flex-row-reverse ltr:max-sm:flex-col-reverse ltr:max-sm:items-start ltr:max-sm:gap-3">
           <div className="flex gap-2">
             <Button size="sm" onClick={() => setAddMode(addMode === "video" ? null : "video")}
               disabled={uploadVideo.isPending || addLink.isPending}
               className="bg-primary hover:bg-primary/90 text-white gap-2">
-              <Video className="w-4 h-4" /> {uploadVideo.isPending ? "اپلوڈ ہو رہی ہے..." : "ویڈیو شامل کریں"}
+              <Video className="w-4 h-4" /> {uploadVideo.isPending ? t.uploadingVideo : t.addVideo}
             </Button>
             <Button size="sm" variant="outline"
               onClick={() => { setAddMode("photo"); setTimeout(() => photoInputRef.current?.click(), 50); }}
               disabled={uploadPhotos.isPending}
               className="border-white/20 text-white hover:bg-white/10 gap-2">
-              <ImageIcon className="w-4 h-4" /> {uploadPhotos.isPending ? "اپلوڈ ہو رہی ہیں..." : "تصاویر شامل کریں"}
+              <ImageIcon className="w-4 h-4" /> {uploadPhotos.isPending ? t.uploadingPhotos : t.addPhotos}
             </Button>
           </div>
-          <h2 className="text-sm font-semibold text-white/50 uppercase tracking-wider">
-            میڈیا ({media.length})
+          <h2 className="text-sm font-semibold text-white/50 uppercase tracking-wider ltr:normal-case ltr:tracking-normal">
+            {t.media} ({media.length})
           </h2>
         </div>
 
@@ -241,11 +339,11 @@ export default function AdminStage() {
         {addMode === "video" && (
           <Card className="bg-white/5 border-primary/30 mb-6">
             <CardContent className="p-5 space-y-4">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between ltr:flex-row-reverse">
                 <button onClick={() => setAddMode(null)} className="text-white/30 hover:text-white transition-colors">
                   <X className="w-4 h-4" />
                 </button>
-                <h3 className="text-sm font-semibold text-white">ویڈیو شامل کریں</h3>
+                <h3 className="text-sm font-semibold text-white">{t.addVideo}</h3>
               </div>
 
               {/* Tabs */}
@@ -256,8 +354,8 @@ export default function AdminStage() {
                       videoTab === tab ? "bg-white/15 text-white" : "text-white/40 hover:text-white"
                     }`}>
                     {tab === "upload"
-                      ? <><Upload className="w-3.5 h-3.5" /> فائل اپلوڈ</>
-                      : <><Link2 className="w-3.5 h-3.5" /> لنک چسپاں کریں</>}
+                      ? <><Upload className="w-3.5 h-3.5" /> {t.uploadFile}</>
+                      : <><Link2 className="w-3.5 h-3.5" /> {t.pasteLink}</>}
                   </button>
                 ))}
               </div>
@@ -268,27 +366,27 @@ export default function AdminStage() {
                   className="w-full border-2 border-dashed border-white/20 hover:border-primary/50 rounded-xl p-8 text-center transition-colors group disabled:opacity-50 disabled:hover:border-white/20">
                   <Upload className="w-8 h-8 text-white/30 group-hover:text-primary mx-auto mb-2 transition-colors" />
                   <p className="text-sm text-white/50 group-hover:text-white/70">
-                    {uploadVideo.isPending ? "اپلوڈ ہو رہی ہے..." : "ویڈیو فائل منتخب کرنے کے لیے کلک کریں"}
+                    {uploadVideo.isPending ? t.uploadingVideo : t.chooseVideo}
                   </p>
-                  <p className="text-xs text-white/25 mt-1">MP4، MOV، AVI قابل قبول ہیں — {MAX_VIDEO_SIZE_MB}MB تک</p>
+                  <p className="text-xs text-white/25 mt-1">{t.videoTypes}</p>
                 </button>
               ) : (
                 <div className="space-y-3">
                   <div className="space-y-1.5">
-                    <label className="text-xs text-white/50 block text-right">یوٹیوب / گوگل ڈرائیو / کوئی بھی ویڈیو لنک</label>
+                    <label className="text-xs text-white/50 block text-start">{t.linkLabel}</label>
                     <Input placeholder="https://youtube.com/watch?v=..." value={videoLink}
                       onChange={(e) => setVideoLink(e.target.value)}
                       className="bg-white/10 border-white/20 text-white placeholder:text-white/25 focus:border-primary text-left" dir="ltr" />
                   </div>
                   <div className="space-y-1.5">
-                    <label className="text-xs text-white/50 block text-right">عنوان (اختیاری)</label>
-                    <Input placeholder="مثلاً: دیوار معائنہ ویڈیو" value={videoLinkCaption}
+                    <label className="text-xs text-white/50 block text-start">{t.captionLabel}</label>
+                    <Input placeholder={t.captionExample} value={videoLinkCaption}
                       onChange={(e) => setVideoLinkCaption(e.target.value)}
                       className="bg-white/10 border-white/20 text-white placeholder:text-white/25 focus:border-primary" />
                   </div>
                   <div className="flex justify-end">
                     <Button onClick={handleAddVideoLink} disabled={addLink.isPending} className="bg-primary hover:bg-primary/90 text-white gap-2">
-                      {addLink.isPending ? "شامل ہو رہا ہے..." : "لنک شامل کریں"} <Link2 className="w-4 h-4" />
+                      {addLink.isPending ? t.addingLink : t.addLink} <Link2 className="w-4 h-4" />
                     </Button>
                   </div>
                 </div>
@@ -302,8 +400,8 @@ export default function AdminStage() {
           <Card className="bg-white/3 border-white/8 border-dashed">
             <CardContent className="py-16 text-center">
               <ImageIcon className="w-10 h-10 text-white/15 mx-auto mb-3" />
-              <p className="text-white/30 text-sm">ابھی کوئی میڈیا نہیں ہے۔</p>
-              <p className="text-white/20 text-xs mt-1">اس مرحلے کی دستاویز کے لیے تصاویر یا ویڈیوز شامل کریں۔</p>
+              <p className="text-white/30 text-sm">{t.noMedia}</p>
+              <p className="text-white/20 text-xs mt-1">{t.noMediaHint}</p>
             </CardContent>
           </Card>
         )}
@@ -311,8 +409,8 @@ export default function AdminStage() {
         {/* ── Photo grid ── */}
         {images.length > 0 && (
           <div className="mb-8">
-            <p className="text-xs text-white/30 uppercase tracking-wider font-medium mb-3 text-right">
-              تصاویر ({images.length})
+            <p className="text-xs text-white/30 uppercase tracking-wider ltr:normal-case ltr:tracking-normal font-medium mb-3 text-start">
+              {t.photos} ({images.length})
             </p>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
               {images.map((item) => (
@@ -329,20 +427,20 @@ export default function AdminStage() {
                         <Pencil className="w-3.5 h-3.5 text-white" />
                       </button>
                     </div>
-                    {item.caption && <p className="text-xs text-white/80 leading-snug text-right">{item.caption}</p>}
+                    {item.caption && <p className="text-xs text-white/80 leading-snug text-start">{item.caption}</p>}
                   </div>
 
                   {editingId === item.id && (
                     <div className="absolute inset-0 bg-black/80 flex flex-col gap-2 p-3 justify-end">
                       <Input autoFocus value={editCaption} onChange={(e) => setEditCaption(e.target.value)}
                         onKeyDown={(e) => e.key === "Enter" && saveCaption(item.id)}
-                        placeholder="عنوان لکھیں..."
+                        placeholder={t.writeCaption}
                         className="bg-white/20 border-white/30 text-white placeholder:text-white/40 text-xs h-8" />
                       <div className="flex gap-1.5">
                         <button onClick={() => setEditingId(null)}
-                          className="flex-1 py-1 bg-white/10 rounded text-white/60 text-xs">منسوخ</button>
+                          className="flex-1 py-1 bg-white/10 rounded text-white/60 text-xs">{t.cancel}</button>
                         <button onClick={() => saveCaption(item.id)}
-                          className="flex-1 py-1 bg-primary rounded text-white text-xs font-medium">محفوظ</button>
+                          className="flex-1 py-1 bg-primary rounded text-white text-xs font-medium">{t.save}</button>
                       </div>
                     </div>
                   )}
@@ -355,13 +453,13 @@ export default function AdminStage() {
         {/* ── Video list ── */}
         {videos.length > 0 && (
           <div className="mb-8">
-            <p className="text-xs text-white/30 uppercase tracking-wider font-medium mb-3 text-right">
-              ویڈیوز ({videos.length})
+            <p className="text-xs text-white/30 uppercase tracking-wider ltr:normal-case ltr:tracking-normal font-medium mb-3 text-start">
+              {t.videos} ({videos.length})
             </p>
             <div className="space-y-3">
               {videos.map((item) => (
                 <Card key={item.id} className="bg-white/5 border-white/10 group">
-                  <CardContent className="p-4 flex items-center gap-4">
+                  <CardContent className="p-4 flex items-center gap-4 ltr:flex-row-reverse">
                     {/* Actions */}
                     <div className="flex items-center gap-1.5 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity flex-shrink-0">
                       <button onClick={() => setMediaToDelete(item.id)}
@@ -381,9 +479,9 @@ export default function AdminStage() {
                     </div>
 
                     {/* Info */}
-                    <div className="flex-1 min-w-0 text-right">
+                    <div className="flex-1 min-w-0 text-right ltr:text-left">
                       {editingId === item.id ? (
-                        <div className="flex gap-2">
+                        <div className="flex gap-2 ltr:flex-row-reverse">
                           <button onClick={() => setEditingId(null)} className="p-1.5 bg-white/10 rounded text-white/50"><X className="w-3.5 h-3.5" /></button>
                           <button onClick={() => saveCaption(item.id)} className="p-1.5 bg-primary rounded text-white"><Check className="w-3.5 h-3.5" /></button>
                           <Input autoFocus value={editCaption} onChange={(e) => setEditCaption(e.target.value)}
@@ -392,9 +490,9 @@ export default function AdminStage() {
                         </div>
                       ) : (
                         <>
-                          <p className="text-sm text-white truncate">{item.caption || <span className="text-white/30 italic">کوئی عنوان نہیں</span>}</p>
+                          <p className="text-sm text-white truncate">{item.caption || <span className="text-white/30 italic">{t.noCaption}</span>}</p>
                           <p className="text-xs text-white/30 mt-0.5 truncate" dir="ltr">
-                            {item.type === "video_link" ? item.url : "اپلوڈ کی گئی ویڈیو"} · {item.uploadedAt}
+                            {item.type === "video_link" ? item.url : t.uploadedVideo} · {item.uploadedAt}
                           </p>
                         </>
                       )}
@@ -421,21 +519,21 @@ export default function AdminStage() {
         )}
 
         {/* Back */}
-        <div className="pb-8 pt-2 flex justify-end">
+        <div className="pb-8 pt-2 flex justify-end ltr:justify-start">
           <Button variant="outline" onClick={() => navigate(`/admin/projects/${id}`)}
-            className="border-white/20 text-white hover:bg-white/10 gap-2">
-            پروجیکٹ پر واپس <ChevronLeft className="w-4 h-4" />
+            className="border-white/20 text-white hover:bg-white/10 gap-2 ltr:flex-row-reverse">
+            {t.backToProject} <ChevronLeft className="w-4 h-4" />
           </Button>
         </div>
       </main>
 
       {/* ── Delete media confirm ── */}
       <AlertDialog open={!!mediaToDelete} onOpenChange={(open) => !open && setMediaToDelete(null)}>
-        <AlertDialogContent className="urdu bg-gray-950 border-white/10 text-white" dir="rtl">
+        <AlertDialogContent {...root} className={`${rootClass} bg-gray-950 border-white/10 text-white`}>
           <AlertDialogHeader>
-            <AlertDialogTitle className="text-white text-right">میڈیا حذف کریں؟</AlertDialogTitle>
-            <AlertDialogDescription className="text-white/50 text-right">
-              یہ عمل واپس نہیں ہو سکتا۔
+            <AlertDialogTitle className="text-white text-start">{t.deleteMediaTitle}</AlertDialogTitle>
+            <AlertDialogDescription className="text-white/50 text-start">
+              {t.deleteMediaWarning}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -444,10 +542,10 @@ export default function AdminStage() {
               disabled={deleteMut.isPending}
               className="bg-red-500 hover:bg-red-600 text-white"
             >
-              ہاں، حذف کریں
+              {t.confirmDelete}
             </AlertDialogAction>
             <AlertDialogCancel className="border-white/20 text-white hover:bg-white/10 bg-transparent">
-              منسوخ
+              {t.cancel}
             </AlertDialogCancel>
           </AlertDialogFooter>
         </AlertDialogContent>

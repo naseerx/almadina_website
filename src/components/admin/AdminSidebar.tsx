@@ -2,18 +2,69 @@ import { ReactNode, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Building2, LogOut, Menu, X } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
+import type { Lang } from "@/lib/installments";
+
+const TEXT = {
+  ur: {
+    brand: "المدینہ",
+    subtitle: "پروجیکٹ ٹریکر",
+    openMenu: "مینو کھولیں",
+    closeMenu: "مینو بند کریں",
+    logout: "لاگ آؤٹ",
+    language: "زبان",
+  },
+  en: {
+    brand: "Al-Madina",
+    subtitle: "Project tracker",
+    openMenu: "Open menu",
+    closeMenu: "Close menu",
+    logout: "Log out",
+    language: "Language",
+  },
+};
 
 interface AdminSidebarProps {
   /** Nav links/items specific to the current page. */
   nav: ReactNode;
+  lang?: Lang;
+  /** Pass this once a page has English text; it makes the language switch appear. */
+  onLangChange?: (lang: Lang) => void;
+}
+
+function LanguageSwitch({ lang, onChange }: { lang: Lang; onChange: (lang: Lang) => void }) {
+  return (
+    <div
+      role="group"
+      aria-label={TEXT[lang].language}
+      dir="ltr"
+      className="flex rounded-lg border border-white/20 overflow-hidden"
+    >
+      {(["en", "ur"] as const).map((option) => (
+        <button
+          key={option}
+          type="button"
+          lang={option}
+          aria-pressed={lang === option}
+          onClick={() => onChange(option)}
+          className={`flex-1 h-9 px-3 flex items-center justify-center text-sm transition-colors ${
+            option === "ur" ? "[font-family:'Noto_Nastaliq_Urdu',serif]" : "font-sans"
+          } ${lang === option ? "bg-primary text-white font-semibold" : "text-white/60 hover:text-white hover:bg-white/5"}`}
+        >
+          {option === "ur" ? "اردو" : "English"}
+        </button>
+      ))}
+    </div>
+  );
 }
 
 /**
- * Fixed right sidebar on desktop (md+); collapses into a hamburger-triggered
+ * Fixed sidebar on desktop (md+), on the right in Urdu and on the left in
+ * English; collapses into a hamburger-triggered
  * slide-in drawer on mobile, since there's no room for a 240px fixed rail
  * below the md breakpoint.
  */
-export default function AdminSidebar({ nav }: AdminSidebarProps) {
+export default function AdminSidebar({ nav, lang = "ur", onLangChange }: AdminSidebarProps) {
+  const t = TEXT[lang];
   const navigate = useNavigate();
   const { signOut } = useAuth();
   const [open, setOpen] = useState(false);
@@ -31,15 +82,18 @@ export default function AdminSidebar({ nav }: AdminSidebarProps) {
           <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center flex-shrink-0">
             <Building2 className="w-4 h-4 text-white" />
           </div>
-          <p className="text-sm font-bold text-white">المدینہ</p>
+          <p className="text-sm font-bold text-white">{t.brand}</p>
         </div>
-        <button
-          onClick={() => setOpen(true)}
-          className="p-2 text-white/70 hover:text-white transition-colors"
-          aria-label="مینو کھولیں"
-        >
-          <Menu className="w-5 h-5" />
-        </button>
+        <div className="flex items-center gap-2">
+          {onLangChange && <LanguageSwitch lang={lang} onChange={onLangChange} />}
+          <button
+            onClick={() => setOpen(true)}
+            className="p-2 text-white/70 hover:text-white transition-colors"
+            aria-label={t.openMenu}
+          >
+            <Menu className="w-5 h-5" />
+          </button>
+        </div>
       </div>
 
       {/* ── Mobile drawer overlay ── */}
@@ -52,8 +106,8 @@ export default function AdminSidebar({ nav }: AdminSidebarProps) {
 
       {/* ── Sidebar / drawer ── */}
       <aside
-        className={`fixed top-0 right-0 h-full w-60 bg-secondary border-l border-white/10 flex flex-col z-50 transition-transform duration-200 md:translate-x-0 ${
-          open ? "translate-x-0" : "translate-x-full"
+        className={`fixed top-0 start-0 h-full w-60 bg-secondary border-e border-white/10 flex flex-col z-50 transition-transform duration-200 md:translate-x-0 ${
+          open ? "translate-x-0" : lang === "ur" ? "translate-x-full" : "-translate-x-full"
         }`}
       >
         <div className="px-5 py-6 border-b border-white/10 flex items-center justify-between">
@@ -62,14 +116,14 @@ export default function AdminSidebar({ nav }: AdminSidebarProps) {
               <Building2 className="w-5 h-5 text-white" />
             </div>
             <div>
-              <p className="text-sm font-bold text-white leading-tight">المدینہ</p>
-              <p className="text-xs text-white/40">پروجیکٹ ٹریکر</p>
+              <p className="text-sm font-bold text-white leading-tight">{t.brand}</p>
+              <p className="text-xs text-white/40">{t.subtitle}</p>
             </div>
           </div>
           <button
             onClick={() => setOpen(false)}
             className="md:hidden p-1 text-white/50 hover:text-white transition-colors"
-            aria-label="مینو بند کریں"
+            aria-label={t.closeMenu}
           >
             <X className="w-5 h-5" />
           </button>
@@ -79,13 +133,18 @@ export default function AdminSidebar({ nav }: AdminSidebarProps) {
           {nav}
         </nav>
 
-        <div className="px-3 py-4 border-t border-white/10">
+        <div className="px-3 py-4 border-t border-white/10 space-y-3">
+          {onLangChange && (
+            <div className="hidden md:block">
+              <LanguageSwitch lang={lang} onChange={onLangChange} />
+            </div>
+          )}
           <button
             onClick={handleLogout}
             className="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-white/50 hover:text-white hover:bg-white/5 transition-colors text-sm"
           >
             <LogOut className="w-4 h-4" />
-            لاگ آؤٹ
+            {t.logout}
           </button>
         </div>
       </aside>

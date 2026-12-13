@@ -57,6 +57,26 @@ Unrouted page files exist (`AboutPage`, `ServicesPage`, `TeamPage`, `ContactPage
 
 ---
 
+## Check-up — 16 Nov 2026
+
+| Area | Status |
+|---|---|
+| Live site | ✅ All 9 indexable URLs 200 with correct `<h1>`; `/nope` 404; sitemap 9 URLs; `/api/keepalive` 200 (Supabase keep-alive cron live since 4 Nov) |
+| Google search (28 d, 17 Oct–13 Nov) | 5 clicks (prev 28 d: 3) · 274 impressions (243) · CTR 1.8% · avg position 11.2 (9.4). 90 d: 8 clicks, 517 impressions. Pages: `/` 195 impr / 3 clicks, house-construction 9 / 2, renovation-interior 34, commercial 23, real-estate 13, `/projects` 12. Queries still mostly brand ("al madina construction company" 20); generic ones tiny ("interior designer in peshawar" 7, "construction company in peshawar" 2) |
+| Google index | 8 / 9 indexed. ⚠️ `/services` hub still **"Discovered – currently not indexed"** since 5 Oct (never crawled). Other "not indexed" rows are expected: 3 redirects (http/apex), 1 noindex (`/privacy`) |
+| Google sitemap / enhancements | ✅ Sitemap Success, last read 12 Nov, 9 pages · Breadcrumbs 6 valid, 0 issues · Core Web Vitals: not enough field data yet |
+| Bing | 1.1K impressions since 1 Oct, 0 clicks — **almost all from Bing Images**; web search only 3 impressions. Indexed: `/`, `/services`, `/services/commercial-construction`. ⚠️ `/projects` still recorded as **404 (last crawled 22 Jun)**; 5 service pages not crawled; sitemap last crawled 28 Sep ("2 URLs discovered") |
+| Business Profile (Jun–Nov) | ✅ Verified, phone 0333 9221258, website, description live. 418 profile views (Maps 57%, Search 43%; 63% mobile) · 268 interactions = almost all **direction requests**, ~6 calls, **0 website clicks** · top searches are brand spellings ("madena monawar", "madina monawara"). Still **2 reviews** (5.0★). ⚠️ Google itself set categories back to **General Contractor + Estate Agent** ("Your business category was updated by Google"); Property Developer not present. Empty: social profiles, opening date, chat |
+| Elsewhere | Brand search still shows Zameen.com and Facebook listings with the old phone 0315 6666550 |
+
+Next (from this check-up):
+- [x] GSC → URL Inspection → `/services` → **Indexing requested** 16 Nov (priority crawl queue). Inspection showed "Referring page: None detected" although `/` ("View all services" + footer) and every service page link to it — Google simply hasn't recrawled `/` since those links went live.
+- [x] Bing → URL Submission 16 Nov: `/projects` + house-construction, real-estate-development, renovation-interior-design, architecture-3d-design, supervision-joint-projects (6 accepted). Sitemap **re-submitted** (first try "Failed to submit", retry "successfully submitted for processing"). Consider IndexNow on deploy.
+- [x] GBP 16 Nov: **Property Developer added** (pending review, ~10 min); Google normalised "Estate Agent" → "Estate agent" in the same edit. Pending = General Contractor (primary) + Estate agent + Property Developer.
+- [ ] GBP opening date: Google requires **year + month** — 👤 send the month the business opened (2001). Not set until then.
+- [ ] GBP: add Facebook under Social profiles; weekly Post with project photos; send the review link to past clients.
+- [ ] 👤 Update phone on Facebook page and Zameen.com profile.
+
 ## Business Profile — 4 Nov 2026
 
 - ✅ **Re-verified** (👤 video verification). Public panel now shows **Al-Madina Al-Munawara Builders · General contractor in Peshawar**, "You manage this Business Profile", Website button, address "Darmangi Garden Street 1, Warsak Rd, Peshawar 25000", cover photo, 5.0★ (2 reviews), 249 customer interactions. Website is the #1 web result for the brand search.

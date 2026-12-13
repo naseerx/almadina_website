@@ -13,10 +13,11 @@ npm run dev        # Vite dev server on http://localhost:8080 (host "::")
 npm run build      # production build
 npm run build:dev  # build in development mode (keeps lovable-tagger)
 npm run lint       # eslint over the repo
+npm test           # unit tests for pure logic (node --test)
 npm run preview    # preview a production build
 ```
 
-There is **no test runner and no test files** in this project. Do not assume `npm test` exists.
+`npm test` runs `src/**/*.test.ts` with Node's built-in test runner (no test packages). It only covers pure logic such as `src/lib/installments.ts`; there are no component tests.
 
 Both `package-lock.json` (npm) and `bun.lockb` (bun) are committed; npm is the primary workflow per the README.
 
@@ -30,7 +31,7 @@ Copy `.env.example` to `.env.local` and fill in `VITE_SUPABASE_URL` / `VITE_SUPA
 - **Routing:** all routes are defined centrally in `src/App.tsx`. Custom routes must go **above** the catch-all `"*"` → `NotFound` route. Route groups:
   - Public marketing: `/` (`Index`), `/new` (`IndexExperimental`, an experimental home variant), `/projects`, `/ongoing-project/:id`.
   - Client tracker: `/track/:token` (`ProjectTracker`) — a shareable per-project status link, publicly readable.
-  - Admin: `/admin` (login, `AdminLogin`) → `/admin/dashboard`, `/admin/projects/new`, `/admin/projects/:id`, `/admin/projects/:id/stage/:stageId`. Every admin route except the login itself is wrapped in `RequireAuth` (`src/components/RequireAuth.tsx`), which redirects to `/admin` when there's no Supabase session.
+  - Admin: `/admin` (login, `AdminLogin`) → `/admin/dashboard`, `/admin/projects/new`, `/admin/projects/:id`, `/admin/projects/:id/stage/:stageId`, `/admin/installments` (installment plan calculator + printable buyer sheet; nothing is stored). Every admin route except the login itself is wrapped in `RequireAuth` (`src/components/RequireAuth.tsx`), which redirects to `/admin` when there's no Supabase session.
 - **Pages vs. components:** `src/pages/` holds route-level screens; `src/components/` holds marketing sections (`Hero`, `Services`, `Projects`, `Team`, `Testimonial`, `Contact`, `Footer`, etc.) composed by `Index`. `src/components/ui/` is the shadcn primitive library — treat it as generated/vendored and avoid hand-editing.
 - **Backend: Supabase, not mocks.** Real auth and data live in Supabase; `src/data/ongoingProjects.ts` (typed `OngoingProject[]`, images imported from `src/assets/`) is the one remaining static dataset, used by the public marketing "ongoing projects" pages only.
   - **Auth:** `src/hooks/useAuth.tsx` wraps the app (`AuthProvider` in `App.tsx`) and exposes `session`/`loading`/`signIn`/`signOut` via `useAuth()`, backed by `supabase.auth`. `AdminLogin` calls `signIn` for real — this is not a fake `setTimeout` anymore.

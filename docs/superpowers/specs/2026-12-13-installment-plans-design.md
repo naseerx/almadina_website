@@ -73,8 +73,8 @@ Cash price 3 crore.
 
 ## Staff screen
 
-Route `/admin/installments`, opened from a "قسط پلان" button next to
-"نیا پروجیکٹ" on the dashboard. Urdu, same style as the other admin pages, and
+Route `/admin/installments`, opened from "قسط پلان" in the side menu, below
+"ڈیش بورڈ", on every admin page. Urdu, same style as the other admin pages, and
 usable on a phone.
 
 - House details: name or plot number (required to print), location, size in

@@ -24,7 +24,6 @@ const PROFITS = [
 type ProfitField = (typeof PROFITS)[number]["field"];
 
 const UR = {
-  back: "ڈیش بورڈ پر واپس",
   dashboard: "ڈیش بورڈ",
   title: "قسط پلان",
   intro: "گھر کی نقد قیمت درج کریں اور 1، 2 اور 3 سال کے پلان دیکھیں۔",
@@ -59,7 +58,6 @@ const UR = {
 };
 
 const EN: typeof UR = {
-  back: "Back to dashboard",
   dashboard: "Dashboard",
   title: "Installment plan",
   intro: "Enter the cash price of the house to see the 1, 2 and 3 year plans.",
@@ -212,19 +210,7 @@ export default function AdminInstallments() {
   return (
     <>
       <div lang={lang} className={`${isUrdu ? "urdu" : "font-sans"} min-h-screen bg-gray-950 text-white print:hidden`}>
-        <AdminSidebar
-          lang={lang}
-          onLangChange={setLang}
-          nav={
-            <button
-              onClick={() => navigate("/admin/dashboard")}
-              className="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-white/50 hover:text-white hover:bg-white/5 transition-colors text-sm"
-            >
-              <BackIcon className="w-4 h-4" />
-              {t.back}
-            </button>
-          }
-        />
+        <AdminSidebar lang={lang} onLangChange={setLang} />
 
         <main className="md:ms-60 p-4 sm:p-8 pt-20 md:pt-8 max-w-5xl">
           <button

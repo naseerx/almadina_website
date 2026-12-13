@@ -2,7 +2,6 @@ import { useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
-  LayoutDashboard,
   CheckCircle2, Clock, Circle, ChevronLeft, ChevronRight,
   Upload, Link2, ImageIcon, Video, Trash2, Pencil,
   Check, X, Play, ExternalLink,
@@ -164,14 +163,7 @@ export default function AdminStage() {
 
   return (
     <div className="urdu min-h-screen bg-gray-950 text-white">
-      <AdminSidebar
-        nav={
-          <button onClick={() => navigate("/admin/dashboard")}
-            className="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-white/50 hover:text-white hover:bg-white/5 transition-colors text-sm">
-            <LayoutDashboard className="w-4 h-4" /> ڈیش بورڈ
-          </button>
-        }
-      />
+      <AdminSidebar />
 
       {/* ── Main ── */}
       <main className="p-8 pt-20 md:pt-8 max-w-5xl md:mr-60">

@@ -1,6 +1,6 @@
 # Installment plan calculator: design
 
-Date: 2026-12-13 · Status: waiting for review
+Date: 2026-12-13 · Status: approved, built 2026-12-13
 
 ## Purpose
 

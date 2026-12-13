@@ -4,7 +4,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   Plus, MapPin, Calendar,
   CheckCircle2, Clock, FolderOpen, Link2, MoreVertical,
-  LayoutDashboard, Trash2,
+  LayoutDashboard, Trash2, Calculator,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -80,18 +80,28 @@ export default function AdminDashboard() {
       {/* ── Main content ── */}
       <main className="md:mr-60 p-8 pt-20 md:pt-8">
         {/* Header */}
-        <div className="flex items-center justify-between mb-8">
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
           <div>
             <h1 className="text-2xl font-bold text-white">ڈیش بورڈ</h1>
             <p className="text-white/40 text-sm mt-0.5">تمام تعمیراتی پروجیکٹس کا انتظام</p>
           </div>
-          <Button
-            onClick={() => navigate("/admin/projects/new")}
-            className="bg-primary hover:bg-primary/90 text-white gap-2"
-          >
-            <Plus className="w-4 h-4" />
-            نیا پروجیکٹ
-          </Button>
+          <div className="flex flex-wrap gap-3">
+            <Button
+              variant="outline"
+              onClick={() => navigate("/admin/installments")}
+              className="border-white/20 text-white hover:bg-white/10 hover:text-white gap-2"
+            >
+              <Calculator className="w-4 h-4" />
+              قسط پلان
+            </Button>
+            <Button
+              onClick={() => navigate("/admin/projects/new")}
+              className="bg-primary hover:bg-primary/90 text-white gap-2"
+            >
+              <Plus className="w-4 h-4" />
+              نیا پروجیکٹ
+            </Button>
+          </div>
         </div>
 
         {/* Stats */}

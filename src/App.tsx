@@ -23,6 +23,7 @@ const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
 const AdminNewProject = lazy(() => import("./pages/admin/AdminNewProject"));
 const AdminProject = lazy(() => import("./pages/admin/AdminProject"));
 const AdminStage = lazy(() => import("./pages/admin/AdminStage"));
+const AdminInstallments = lazy(() => import("./pages/admin/AdminInstallments"));
 const ProjectTracker = lazy(() => import("./pages/ProjectTracker"));
 
 const queryClient = new QueryClient();
@@ -71,6 +72,7 @@ export const AppRoutes = () => (
             <Route path="/admin/projects/new" element={<AdminNewProject />} />
             <Route path="/admin/projects/:id" element={<AdminProject />} />
             <Route path="/admin/projects/:id/stage/:stageId" element={<AdminStage />} />
+            <Route path="/admin/installments" element={<AdminInstallments />} />
           </Route>
         </Route>
         <Route path="/track/:token" element={<ProjectTracker />} />

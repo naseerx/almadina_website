@@ -161,9 +161,8 @@ function Amount({ value, className = "" }: { value: number; className?: string }
 
 export default function AdminInstallments() {
   const navigate = useNavigate();
-  const { lang, setLang } = useAdminLang();
+  const { lang, isUrdu, root, rootClass } = useAdminLang();
   const t = TEXT[lang];
-  const isUrdu = lang === "ur";
   const BackIcon = isUrdu ? ArrowRight : ArrowLeft;
   const nameRef = useRef<HTMLInputElement>(null);
 
@@ -209,8 +208,8 @@ export default function AdminInstallments() {
 
   return (
     <>
-      <div lang={lang} className={`${isUrdu ? "urdu" : "font-sans"} min-h-screen bg-gray-950 text-white print:hidden`}>
-        <AdminSidebar lang={lang} onLangChange={setLang} />
+      <div {...root} className={`${rootClass} min-h-screen bg-gray-950 text-white print:hidden`}>
+        <AdminSidebar />
 
         <main className="md:ms-60 p-4 sm:p-8 pt-20 md:pt-8 max-w-5xl">
           <button

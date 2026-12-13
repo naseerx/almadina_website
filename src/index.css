@@ -72,6 +72,10 @@
 .urdu button.bg-background {
   background-color: transparent !important;
 }
+/* Same fix for the English admin pages; low specificity so hover colors still work */
+:where(.admin-en) button.bg-background {
+  background-color: transparent;
+}
 
 /* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
 All colors MUST be HSL.

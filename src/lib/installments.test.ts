@@ -106,3 +106,9 @@ test("formatWords gives a short lakh/crore amount", () => {
   assert.equal(formatWords(99_99_999), "1 کروڑ");
   assert.equal(formatWords(50_000), "50,000");
 });
+
+test("formatWords can answer in English", () => {
+  assert.equal(formatWords(3_30_00_000, "en"), "3.3 crore");
+  assert.equal(formatWords(9_17_000, "en"), "9.17 lakh");
+  assert.equal(formatWords(50_000, "en"), "50,000");
+});

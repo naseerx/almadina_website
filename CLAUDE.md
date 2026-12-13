@@ -45,6 +45,7 @@ Copy `.env.example` to `.env.local` and fill in `VITE_SUPABASE_URL` / `VITE_SUPA
 - **shadcn/ui** is configured via `components.json` (style "default", base color slate, CSS variables). Add primitives with the shadcn CLI rather than writing them by hand.
 - **Styling:** Tailwind with CSS-variable theme tokens (`hsl(var(--primary))`, etc.) defined in `src/index.css`. Use `cn()` from `@/lib/utils` to merge classes.
 - **Urdu / RTL:** apply the `urdu` class to switch a subtree to RTL Nastaliq. `src/index.css` bumps up small font sizes because Nastaliq is unreadable at `text-xs`/`text-sm`; keep that in mind when adding Urdu UI. The Nastaliq font is loaded via a Google Fonts `@import` at the top of `index.css`.
+- **Admin language:** admin pages are being given an Urdu/English switch one at a time, starting with `AdminInstallments`. A translated page keeps its text in a `TEXT = { ur, en }` object, reads the choice from `useAdminLang()` (Urdu by default, saved in `localStorage`), and passes `lang` and `onLangChange` to `AdminSidebar`, which then shows the switch. Use the `urdu` class only when `lang` is `ur`, and direction-neutral utilities (`ms-`, `start-`, `border-e`) so the layout flips.
 - **TypeScript is intentionally loose:** `tsconfig` disables `strictNullChecks`, `noImplicitAny`, and unused-var checks. Don't rely on the compiler to catch null/undefined issues.
 - The `lovable-tagger` Vite plugin runs only in development mode (component tagging for the Lovable editor); it is stripped from production builds.
 

@@ -3,7 +3,8 @@
 Date: 2026-12-13 · Status: approved, built 2026-12-13
 
 Changed 2026-12-13: each plan length has its own profit % (was one profit for
-all plans), because other builders charge far less for short plans.
+all plans), because other builders charge far less for short plans. The page can
+also be switched to English; Urdu stays the default.
 
 ## Purpose
 
@@ -58,7 +59,7 @@ payment zero or negative, round up to the nearest Rs 1 instead.
 | Profit | 0% to 100% |
 
 Decimals such as 32.5% are allowed. Outside these limits no plans are shown, the
-field shows a message in Urdu, and printing is disabled.
+field shows a message in the chosen language, and printing is disabled.
 
 ### Worked example (also the main test)
 

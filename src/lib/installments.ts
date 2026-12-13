@@ -5,6 +5,8 @@
 // its own profit %; none of them changes with the down payment. All amounts are
 // whole rupees.
 
+export type Lang = "ur" | "en";
+
 export interface PlanInput {
   cashPrice: number | null;
   downPct: number | null;
@@ -99,11 +101,17 @@ export function formatPkr(amount: number): string {
   return `Rs ${pkr.format(amount)}`;
 }
 
-/** Short amount in Urdu, to 2 decimals: 3.3 کروڑ, 9.17 لاکھ */
-export function formatWords(amount: number): string {
+const UNITS = {
+  ur: { crore: "کروڑ", lakh: "لاکھ" },
+  en: { crore: "crore", lakh: "lakh" },
+};
+
+/** Short amount, to 2 decimals: 3.3 کروڑ, 9.17 لاکھ, or 3.3 crore, 9.17 lakh */
+export function formatWords(amount: number, lang: Lang = "ur"): string {
+  const unit = UNITS[lang];
   const round2 = (n: number) => Math.round(n * 100) / 100;
   const lakh = round2(amount / 100_000);
-  if (lakh >= 100) return `${round2(amount / 10_000_000)} کروڑ`;
-  if (lakh >= 1) return `${lakh} لاکھ`;
+  if (lakh >= 100) return `${round2(amount / 10_000_000)} ${unit.crore}`;
+  if (lakh >= 1) return `${lakh} ${unit.lakh}`;
   return pkr.format(amount);
 }

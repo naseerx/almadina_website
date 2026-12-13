@@ -4,7 +4,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   Plus, MapPin, Calendar,
   CheckCircle2, Clock, FolderOpen, Link2, MoreVertical,
-  LayoutDashboard, Trash2, Calculator,
+  Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -68,14 +68,7 @@ export default function AdminDashboard() {
 
   return (
     <div className="urdu min-h-screen bg-gray-950 text-white">
-      <AdminSidebar
-        nav={
-          <div className="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-primary/20 text-primary text-sm font-medium">
-            <LayoutDashboard className="w-4 h-4" />
-            ڈیش بورڈ
-          </div>
-        }
-      />
+      <AdminSidebar />
 
       {/* ── Main content ── */}
       <main className="md:mr-60 p-8 pt-20 md:pt-8">
@@ -85,23 +78,13 @@ export default function AdminDashboard() {
             <h1 className="text-2xl font-bold text-white">ڈیش بورڈ</h1>
             <p className="text-white/40 text-sm mt-0.5">تمام تعمیراتی پروجیکٹس کا انتظام</p>
           </div>
-          <div className="flex flex-wrap gap-3">
-            <Button
-              variant="outline"
-              onClick={() => navigate("/admin/installments")}
-              className="border-white/20 text-white hover:bg-white/10 hover:text-white gap-2"
-            >
-              <Calculator className="w-4 h-4" />
-              قسط پلان
-            </Button>
-            <Button
-              onClick={() => navigate("/admin/projects/new")}
-              className="bg-primary hover:bg-primary/90 text-white gap-2"
-            >
-              <Plus className="w-4 h-4" />
-              نیا پروجیکٹ
-            </Button>
-          </div>
+          <Button
+            onClick={() => navigate("/admin/projects/new")}
+            className="bg-primary hover:bg-primary/90 text-white gap-2"
+          >
+            <Plus className="w-4 h-4" />
+            نیا پروجیکٹ
+          </Button>
         </div>
 
         {/* Stats */}

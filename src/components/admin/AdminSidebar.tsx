@@ -1,6 +1,6 @@
-import { ReactNode, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { Building2, LogOut, Menu, X } from "lucide-react";
+import { useState } from "react";
+import { NavLink, useNavigate } from "react-router-dom";
+import { Building2, Calculator, LayoutDashboard, LogOut, Menu, X } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import type { Lang } from "@/lib/installments";
 
@@ -8,6 +8,8 @@ const TEXT = {
   ur: {
     brand: "المدینہ",
     subtitle: "پروجیکٹ ٹریکر",
+    dashboard: "ڈیش بورڈ",
+    installments: "قسط پلان",
     openMenu: "مینو کھولیں",
     closeMenu: "مینو بند کریں",
     logout: "لاگ آؤٹ",
@@ -16,6 +18,8 @@ const TEXT = {
   en: {
     brand: "Al-Madina",
     subtitle: "Project tracker",
+    dashboard: "Dashboard",
+    installments: "Installment plan",
     openMenu: "Open menu",
     closeMenu: "Close menu",
     logout: "Log out",
@@ -23,9 +27,12 @@ const TEXT = {
   },
 };
 
+const LINKS = [
+  { to: "/admin/dashboard", label: "dashboard", icon: LayoutDashboard },
+  { to: "/admin/installments", label: "installments", icon: Calculator },
+] as const;
+
 interface AdminSidebarProps {
-  /** Nav links/items specific to the current page. */
-  nav: ReactNode;
   lang?: Lang;
   /** Pass this once a page has English text; it makes the language switch appear. */
   onLangChange?: (lang: Lang) => void;
@@ -63,7 +70,7 @@ function LanguageSwitch({ lang, onChange }: { lang: Lang; onChange: (lang: Lang)
  * slide-in drawer on mobile, since there's no room for a 240px fixed rail
  * below the md breakpoint.
  */
-export default function AdminSidebar({ nav, lang = "ur", onLangChange }: AdminSidebarProps) {
+export default function AdminSidebar({ lang = "ur", onLangChange }: AdminSidebarProps) {
   const t = TEXT[lang];
   const navigate = useNavigate();
   const { signOut } = useAuth();
@@ -130,7 +137,22 @@ export default function AdminSidebar({ nav, lang = "ur", onLangChange }: AdminSi
         </div>
 
         <nav className="flex-1 px-3 py-4 space-y-1" onClick={() => setOpen(false)}>
-          {nav}
+          {LINKS.map(({ to, label, icon: Icon }) => (
+            <NavLink
+              key={to}
+              to={to}
+              className={({ isActive }) =>
+                `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${
+                  isActive
+                    ? "bg-primary/20 text-primary font-medium"
+                    : "text-white/50 hover:text-white hover:bg-white/5"
+                }`
+              }
+            >
+              <Icon className="w-4 h-4" />
+              {t[label]}
+            </NavLink>
+          ))}
         </nav>
 
         <div className="px-3 py-4 border-t border-white/10 space-y-3">

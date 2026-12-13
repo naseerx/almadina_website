@@ -99,17 +99,7 @@ export default function AdminNewProject() {
 
   return (
     <div className="urdu min-h-screen bg-gray-950 text-white">
-      <AdminSidebar
-        nav={
-          <button
-            onClick={() => navigate("/admin/dashboard")}
-            className="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-white/50 hover:text-white hover:bg-white/5 transition-colors text-sm"
-          >
-            <ArrowRight className="w-4 h-4" />
-            ڈیش بورڈ پر واپس
-          </button>
-        }
-      />
+      <AdminSidebar />
 
       {/* ── Main ── */}
       <main className="md:mr-60 p-8 pt-20 md:pt-8 max-w-3xl">

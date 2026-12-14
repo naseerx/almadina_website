@@ -201,7 +201,7 @@ export default function AdminInstallments() {
     }
     // Browsers use the page title as the PDF file name.
     const title = document.title;
-    document.title = `Installment plan - ${house.name.trim()}`;
+    document.title = `Al-Madina Builders - Installment plan - ${house.name.trim()}`;
     window.addEventListener("afterprint", () => { document.title = title; }, { once: true });
     window.print();
   };
